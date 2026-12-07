@@ -1,5 +1,6 @@
 import asyncio
 from collections import deque
+from datetime import datetime, timezone
 from .serial_interface import serial_link
 from .database import SessionLocal, init_db
 from .crud import create_log
@@ -16,6 +17,7 @@ logger.setLevel(logging.INFO)
 
 # Buffer for live graph (last 300 points ~ 5 minutes at 1Hz)
 MAX_BUFFER_SIZE = 300
+MAX_WS_QUEUE_SIZE = 32
 
 class Orchestrator:
     def __init__(self):
@@ -139,10 +141,10 @@ class Orchestrator:
         logger.warning("Manual override received from Motor Controller!")
         self.pump_mode = "manual"
         # Broadcast the manual_override event
-        override_event = {"event": "manual_override", "mode": "manual"}
+        override_event = {"event": "manual_override", "mode": "manual", "ts": self._utc_iso_now()}
         for q in list(self.subscribers):
             try:
-                await q.put(override_event)
+                self._enqueue_ws(q, override_event)
             except Exception:
                 pass
 
@@ -439,7 +441,9 @@ class Orchestrator:
             }
 
 
-            # 2. Update internal state
+            # 2. Stamp UTC capture timestamp & update internal state
+            if not data.get("ts"):
+                data["ts"] = self._utc_iso_now()
             self.latest_state = data
             self.live_buffer.append(data)
             
@@ -455,12 +459,12 @@ class Orchestrator:
             except Exception as e:
                 logger.error(f"DB Log Error: {e}")
 
-            # 4. Broadcast to WebSockets
+            # 4. Broadcast to WebSockets (non-blocking bounded queue)
             for q in list(self.subscribers):
                 try:
-                    await q.put(data)
+                    self._enqueue_ws(q, data)
                 except Exception:
-                    self.subscribers.remove(q)
+                    self.subscribers.discard(q)
         except Exception as e:
             logger.error(f"Error in handle_telemetry: {e}")
             print(f"CRITICAL ORCHESTRATOR ERROR: {e}")
@@ -535,6 +539,7 @@ class Orchestrator:
             now = time.time()
             if now - self.last_telemetry_time > 2.0:
                 offline_state = {
+                    "ts": self._utc_iso_now(),
                     "uptime": round(now - start_time, 1),
                     "state": 0,
                     "serial_connected": False,
@@ -571,9 +576,9 @@ class Orchestrator:
                 self.latest_state = offline_state
                 for q in list(self.subscribers):
                     try:
-                        await q.put(offline_state)
+                        self._enqueue_ws(q, offline_state)
                     except Exception:
-                        self.subscribers.remove(q)
+                        self.subscribers.discard(q)
 
     async def rollup_10m_loop(self):
         while True:
@@ -720,11 +725,27 @@ class Orchestrator:
             self.next_eval_time = time.time() + delay
             logger.info(f"Auto Eval: AvgW={avg_weight:.2f}, Act={run_motor}@{target_rpm}RPM, NextEval={delay}s")
 
+    @staticmethod
+    def _utc_iso_now() -> str:
+        return datetime.now(timezone.utc).replace(tzinfo=None).isoformat() + "Z"
+
+    @staticmethod
+    def _enqueue_ws(q: asyncio.Queue, payload: dict):
+        if q.full():
+            try:
+                q.get_nowait()
+            except asyncio.QueueEmpty:
+                pass
+        try:
+            q.put_nowait(payload)
+        except asyncio.QueueFull:
+            pass
+
     async def subscribe(self):
-        q = asyncio.Queue()
-        # Send history first
-        for item in self.live_buffer:
-            await q.put(item)
+        q = asyncio.Queue(maxsize=MAX_WS_QUEUE_SIZE)
+        # Send only the latest snapshot frame on connect; historical window is fetched once via GET /api/history
+        if self.latest_state:
+            self._enqueue_ws(q, self.latest_state)
         self.subscribers.add(q)
         return q
 

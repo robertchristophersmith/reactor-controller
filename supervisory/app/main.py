@@ -3,10 +3,10 @@ from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from typing import List
 from .orchestrator import orchestrator
-from .database import engine, Base, get_db, RunsMetadata, Logs1s, Logs1m, Logs10m
+from .database import engine, Base, get_db, RunsMetadata, Logs1s, Logs1m, Logs10m, ErrorLog
 from sqlalchemy.orm import Session
 from fastapi import Depends
-from .crud import get_history_downsampled
+from .crud import get_history_downsampled, get_error_logs
 from fastapi.responses import StreamingResponse
 import io
 import csv
@@ -81,7 +81,10 @@ async def pump_auto(min_w: float, max_w: float, rec_rpm: int, dir: int = 0):
 async def get_history(hours: float = 0.083, db: Session = Depends(get_db)):
     if hours <= 0:
         return list(orchestrator.live_buffer)
-    return get_history_downsampled(db, hours)
+    history = get_history_downsampled(db, hours)
+    if not history and hours <= 0.09:
+        return list(orchestrator.live_buffer)
+    return history
 
 @app.get("/api/errors")
 async def get_errors(limit: int = 100, db: Session = Depends(get_db)):

@@ -1,0 +1,1351 @@
+const { useState, useEffect, useRef, useCallback, memo } = React;
+
+const LIVE_RANGE_HOURS = 0.083;
+const LIVE_WINDOW_MS = 5 * 60 * 1000;
+const MAX_LIVE_POINTS = 360;
+const LIVE_DRAW_MIN_INTERVAL_MS = 500;
+
+const ERR_TC_GAS_INTERNAL = (1 << 0);
+const ERR_TC_FEEDSTOCK = (1 << 1);
+const ERR_TC_VAPORIZER_WALL = (1 << 2);
+const ERR_TC_REACTOR_INT_1 = (1 << 3);
+const ERR_TC_REACTOR_INT_2 = (1 << 4);
+const ERR_TC_REACTOR_EXT_1 = (1 << 5);
+const ERR_TC_REACTOR_EXT_2 = (1 << 6);
+const ERR_P_FEED = (1 << 7);
+const ERR_P_REACTOR = (1 << 8); // Not used yet
+const ERR_MFC_FLOW = (1 << 9);
+const ERR_H2_SENSOR = (1 << 10);
+
+const STATE_LABELS = {
+    0: "STANDBY",
+    1: "WARMUP",
+    2: "WORKING",
+    3: "ALARM",
+    4: "FAULT"
+};
+
+const STATE_COLORS = {
+    0: "text-gray-400 border border-gray-600",
+    1: "text-yellow-400 border border-yellow-600",
+    2: "text-green-400 border border-green-600",
+    3: "text-orange-400 border border-orange-600",
+    4: "text-red-400 border border-red-600"
+};
+
+function parseTsMs(tVal) {
+    if (!tVal) return Date.now();
+    if (typeof tVal === 'number') return tVal;
+    const raw = String(tVal).trim();
+    if (raw.endsWith('Z')) {
+        const fast = Date.parse(raw);
+        if (!Number.isNaN(fast)) return fast;
+    }
+    let normalized = raw.replace(' ', 'T');
+    if (!normalized.endsWith('Z') && !normalized.includes('+') && !normalized.includes('-', 10)) {
+        normalized += 'Z';
+    }
+    const parsed = Date.parse(normalized);
+    return Number.isNaN(parsed) ? Date.now() : parsed;
+}
+
+function toFiniteOrNull(val) {
+    if (val === null || val === undefined) return null;
+    const num = Number(val);
+    return Number.isFinite(num) ? num : null;
+}
+
+class WebBuzzer {
+    constructor() {
+        this.audioCtx = null;
+        this.isPlaying = false;
+        this.interval = null;
+        this.muted = false;
+    }
+
+    initCtx() {
+        if (!this.audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                this.audioCtx = new AudioCtx();
+            }
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+            this.audioCtx.resume().catch(() => {});
+        }
+    }
+
+    start() {
+        if (this.muted) return;
+        this.initCtx();
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+
+        let highTone = false;
+        this.interval = setInterval(() => {
+            if (!this.isPlaying || this.muted) return;
+            this.initCtx();
+            if (!this.audioCtx) return;
+
+            try {
+                const now = this.audioCtx.currentTime;
+                const osc = this.audioCtx.createOscillator();
+                const gain = this.audioCtx.createGain();
+
+                // Sawtooth wave for crisp industrial alarm buzzer sound (800Hz / 1000Hz dual tone pulse)
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(highTone ? 1000 : 800, now);
+                highTone = !highTone;
+
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+                osc.connect(gain);
+                gain.connect(this.audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.2);
+            } catch (e) {
+                console.error("WebBuzzer play error:", e);
+            }
+        }, 220);
+    }
+
+    stop() {
+        this.isPlaying = false;
+        if (this.interval) {
+            clearInterval(this.interval);
+            this.interval = null;
+        }
+    }
+
+    setMuted(muted) {
+        this.muted = muted;
+        if (muted) {
+            this.stop();
+        }
+    }
+}
+
+const webBuzzer = new WebBuzzer();
+window.addEventListener('click', () => webBuzzer.initCtx(), { once: false });
+window.addEventListener('keydown', () => webBuzzer.initCtx(), { once: false });
+
+function App() {
+    const [historySnapshot, setHistorySnapshot] = useState({ points: [], version: 0 });
+    const [latest, setLatest] = useState(null);
+    const [status, setStatus] = useState("DISCONNECTED");
+    const [timeRange, setTimeRange] = useState(LIVE_RANGE_HOURS);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [runStatus, setRunStatus] = useState(null);
+    const [sessionReady, setSessionReady] = useState(false);
+    const [showAlarmConfig, setShowAlarmConfig] = useState(false);
+    const [alarmMinimized, setAlarmMinimized] = useState(false);
+    const [alarmDismissed, setAlarmDismissed] = useState(false);
+    const [audioMuted, setAudioMuted] = useState(false);
+
+    const prevAlarmCodesRef = useRef("");
+    const timeRangeRef = useRef(timeRange);
+    const livePointHandlerRef = useRef(null);
+
+    useEffect(() => {
+        timeRangeRef.current = timeRange;
+    }, [timeRange]);
+
+    useEffect(() => {
+        fetch('/api/run/status')
+            .then(r => r.json())
+            .then(s => setRunStatus(s))
+            .catch(e => console.error(e));
+    }, []);
+
+    const fetchHistory = useCallback(async (targetTimeRange = timeRangeRef.current) => {
+        if (!sessionReady) return;
+        setIsRefreshing(true);
+        try {
+            const res = await fetch(`/api/history?hours=${targetTimeRange}`);
+            const hist = await res.json();
+            setHistorySnapshot(prev => ({
+                points: Array.isArray(hist) ? hist : [],
+                range: targetTimeRange,
+                version: prev.version + 1
+            }));
+        } catch (e) {
+            console.error("Failed to fetch history", e);
+        } finally {
+            setIsRefreshing(false);
+        }
+    }, [sessionReady]);
+
+    const handleRefreshChart = useCallback(() => {
+        fetchHistory(timeRangeRef.current);
+    }, [fetchHistory]);
+
+    useEffect(() => {
+        if (!sessionReady) return;
+        fetchHistory(timeRange);
+    }, [timeRange, sessionReady, fetchHistory]);
+
+    useEffect(() => {
+        if (!sessionReady) return;
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws`);
+
+        ws.onopen = () => setStatus("CONNECTED");
+        ws.onclose = () => setStatus("DISCONNECTED");
+
+        ws.onmessage = (event) => {
+            try {
+                const msg = JSON.parse(event.data);
+
+                if (msg.event === "manual_override") {
+                    console.warn("Physical manual override detected!");
+                    return;
+                }
+
+                if (!msg.ts) {
+                    msg.ts = new Date().toISOString();
+                }
+
+                setLatest(msg);
+
+                // Push incremental point directly to Chart.js in 5-minute live mode without cloning React arrays
+                if (timeRangeRef.current === LIVE_RANGE_HOURS && livePointHandlerRef.current) {
+                    livePointHandlerRef.current(msg);
+                }
+            } catch (err) {
+                console.error("Failed to parse WebSocket telemetry packet", err);
+            }
+        };
+
+        return () => ws.close();
+    }, [sessionReady]);
+
+    const activeAlarmCodes = (latest?.alarms?.active || []).map(a => a.code).sort().join(",");
+    const activeAlarmsList = latest?.alarms?.active || [];
+    const isAlarmsSilenced = Boolean(latest?.alarms?.silenced);
+
+    useEffect(() => {
+        if (activeAlarmCodes && activeAlarmCodes !== prevAlarmCodesRef.current) {
+            setAlarmDismissed(false);
+            prevAlarmCodesRef.current = activeAlarmCodes;
+        } else if (!activeAlarmCodes) {
+            prevAlarmCodesRef.current = "";
+            setAlarmDismissed(false);
+        }
+    }, [activeAlarmCodes]);
+
+    useEffect(() => {
+        webBuzzer.setMuted(audioMuted);
+    }, [audioMuted]);
+
+    useEffect(() => {
+        const shouldBuzzerSound = activeAlarmsList.length > 0 && !isAlarmsSilenced;
+        if (shouldBuzzerSound && !audioMuted) {
+            webBuzzer.start();
+        } else {
+            webBuzzer.stop();
+        }
+        return () => webBuzzer.stop();
+    }, [activeAlarmsList.length, isAlarmsSilenced, audioMuted]);
+
+    const sendState = async (s) => {
+        await fetch(`/api/control/state/${s}`, { method: 'POST' });
+    };
+
+    const sendSetpoint = async (zone, val, rate) => {
+        await fetch(`/api/control/setpoint?zone=${zone}&value=${val}&rate=${rate || 0}`, { method: 'POST' });
+    };
+
+    if (!runStatus) return <div className="p-10 text-center text-gray-400">Loading Session State...</div>;
+
+    if (!sessionReady) {
+        return <RunManagerModal status={runStatus} onComplete={() => setSessionReady(true)} />;
+    }
+
+    const l = latest || {};
+    const s = l.sensors || {};
+    const h = l.heaters || {};
+    const sp = l.sp || {};
+    const stateIdx = l.state || 0;
+    const errMask = s.status || 0;
+    const alarms = l.alarms || { active: [], silenced: false, silence_time_left: 0.0 };
+    const isConnected = status === "CONNECTED" && l.serial_connected !== false;
+
+    return (
+        <div className="min-h-screen p-4 flex flex-col gap-4">
+            {/* Header */}
+            <header className="bg-gray-800 p-4 rounded-lg shadow-lg flex justify-between items-center border-b border-gray-700">
+                <div className="flex items-center gap-3">
+                    <h1 className="text-2xl font-bold tracking-tight text-blue-400">Reactor Controller</h1>
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold font-mono border ${isConnected ? 'bg-green-950 text-green-400 border-green-700' : 'bg-red-950 text-red-400 border-red-700 animate-pulse'}`}>
+                        {isConnected ? "CONNECTED" : (latest ? "HARDWARE OFFLINE" : "CONNECTING...")}
+                    </span>
+                </div>
+                <div className="flex gap-4 items-center">
+                    {alarms.active && alarms.active.length > 0 && (
+                        <button
+                            onClick={() => { setAlarmDismissed(false); setAlarmMinimized(false); }}
+                            className={`px-3 py-1 rounded text-xs font-bold transition-all shadow flex items-center gap-1.5 animate-pulse ${alarms.silenced ? 'bg-yellow-900/80 border border-yellow-500 text-yellow-300 hover:bg-yellow-800' : 'bg-red-900/80 border border-red-500 text-red-200 hover:bg-red-800'}`}
+                            title="Click to show active alarm details"
+                        >
+                            <span>{alarms.silenced ? '🔕' : '🚨'}</span>
+                            <span>{alarms.active.length} ALARM{alarms.active.length > 1 ? 'S' : ''} ACTIVE</span>
+                        </button>
+                    )}
+                    <button
+                        onClick={() => setAudioMuted(!audioMuted)}
+                        className={`px-2.5 py-1 rounded font-bold text-xs transition-all shadow border flex items-center gap-1.5 ${audioMuted ? 'bg-gray-800 text-gray-400 border-gray-700 hover:text-white' : 'bg-gray-700 text-green-400 border-green-600/50 hover:bg-gray-600'}`}
+                        title={audioMuted ? "Enable Software Audio Alarm" : "Disable Software Audio Alarm"}
+                    >
+                        <span>{audioMuted ? '🔇' : '🔊'}</span>
+                        <span>{audioMuted ? 'Muted' : 'Audio On'}</span>
+                    </button>
+                    <button
+                        onClick={() => setShowAlarmConfig(true)}
+                        className="p-2 rounded bg-gray-700 hover:bg-gray-600 text-gray-200 text-lg transition-all shadow"
+                        title="Alarm Settings"
+                    >
+                        ⚙
+                    </button>
+                    <div className={`text-xl font-bold px-3 py-1 rounded bg-gray-900 ${STATE_COLORS[stateIdx]}`}>
+                        {STATE_LABELS[stateIdx] || "UNKNOWN"}
+                    </div>
+                    <div className="text-sm text-gray-400 font-mono">uptime: {l.uptime ?? 0}s</div>
+                </div>
+            </header>
+
+            {/* Active Alarm Alert Banner */}
+            {l.alarms && l.alarms.active && l.alarms.active.length > 0 && (
+                <div className="bg-red-900/80 border border-red-500 text-red-200 px-4 py-3 rounded-lg shadow-lg mb-2">
+                    <div className="font-bold flex items-center gap-2">
+                        <span>⚠️ ACTIVE ALARM / WARNING:</span>
+                    </div>
+                    <ul className="list-disc list-inside text-sm mt-1 space-y-1">
+                        {l.alarms.active.map((alm, idx) => (
+                            <li key={idx}><span className="font-semibold">{alm.name || alm.code}:</span> {alm.desc}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+
+            {/* Alarm Settings Modal */}
+            {showAlarmConfig && <AlarmConfigModal onClose={() => setShowAlarmConfig(false)} />}
+
+            {/* Controls */}
+            <div className="flex gap-2 justify-center">
+                <button onClick={() => sendState(0)} className={`px-6 py-2 rounded font-bold transition-all ${stateIdx === 0 ? 'bg-gray-600 ring-2 ring-white' : 'bg-gray-700 text-gray-400 hover:bg-gray-600'}`}>STANDBY</button>
+                <button onClick={() => sendState(1)} className={`px-6 py-2 rounded font-bold transition-all ${stateIdx === 1 ? 'bg-yellow-600 ring-2 ring-white' : 'bg-yellow-800 text-yellow-200 hover:bg-yellow-700'}`}>WARMUP</button>
+                <button onClick={() => sendState(2)} className={`px-6 py-2 rounded font-bold transition-all ${stateIdx === 2 ? 'bg-green-600 ring-2 ring-white' : 'bg-green-800 text-green-200 hover:bg-green-700'}`}>WORKING</button>
+            </div>
+
+            {/* Process Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Feedstock Pump */}
+                <PumpCard pump={l.pump} />
+
+                {/* Load Cell */}
+                <LoadCellCard weight={s.weight}
+                    onTare={() => fetch('/api/control/tare', { method: 'POST' })}
+                    onCalibrate={(w) => fetch(`/api/control/calibrate?value=${w}`, { method: 'POST' })} />
+
+                {/* H2 Sensor */}
+                <SensorCard title="H2 Sensor" value={s.h2} unit="ppm" color="text-pink-400" border="border-pink-500" />
+            </div>
+
+            {/* Temperature Controls */}
+            <h2 className="text-xl font-bold text-gray-300 mt-4 mb-1">Thermal Control</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Feedstock Reservoir */}
+                <SensorCard title="Feedstock Reservoir" value={s.t_feed_res} unit="°C" color="text-teal-400" border="border-teal-500"
+                    errorMsg={parseExactError(errMask, 1 << 0, s.tc_errors?.t_feed_res, false)} />
+
+                {/* Feedstock Preheater */}
+                <ZoneCard title="Feedstock Preheater"
+                    temp={s.t_feed_pre} sp={sp.feed_pre} out={h.feed_pre}
+                    onSetSp={(v, r) => sendSetpoint(0, v, r)}
+                    errorMsg={parseExactError(errMask, 1 << 1, s.tc_errors?.t_feed_pre, true)} />
+
+                {/* Liquid Reactor */}
+                <ZoneCard title="Liquid Reactor"
+                    temp={s.t_liq_reac} sp={sp.liq_reac} out={h.liq_reac}
+                    onSetSp={(v, r) => sendSetpoint(1, v, r)}
+                    errorMsg={parseExactError(errMask, 1 << 2, s.tc_errors?.t_liq_reac, true)} />
+
+                {/* Gas Reactor */}
+                <ZoneCard title="Gas Reactor"
+                    temp={(s.t_gas_reac_int != null && !isNaN(s.t_gas_reac_int) && s.t_gas_reac_ext != null && !isNaN(s.t_gas_reac_ext))
+                        ? (s.t_gas_reac_int * 0.7 + s.t_gas_reac_ext * 0.3)
+                        : (s.t_gas_reac_ext != null && !isNaN(s.t_gas_reac_ext) ? s.t_gas_reac_ext : s.t_gas_reac_int)}
+                    sub={`Int: ${s.t_gas_reac_int != null && !isNaN(s.t_gas_reac_int) ? Number(s.t_gas_reac_int).toFixed(1) + '°C' : 'ERR'} | Ext: ${s.t_gas_reac_ext != null && !isNaN(s.t_gas_reac_ext) ? Number(s.t_gas_reac_ext).toFixed(1) + '°C' : 'ERR'}`}
+                    sp={sp.gas_reac} out={h.gas_reac}
+                    onSetSp={(v, r) => sendSetpoint(2, v, r)}
+                    errorMsg={parseExactError(errMask, (1 << 3) | (1 << 4), s.tc_errors?.t_gas_reac_int || s.tc_errors?.t_gas_reac_ext, true)} />
+            </div>
+
+            {/* Chart.js 1Hz Live & Historical Chart (Single Canvas, Zero 30FPS Loop) */}
+            <TelemetryChart
+                historySnapshot={historySnapshot}
+                timeRange={timeRange}
+                setTimeRange={setTimeRange}
+                onRefresh={handleRefreshChart}
+                isRefreshing={isRefreshing}
+                livePointHandlerRef={livePointHandlerRef}
+            />
+
+            {/* Floating Active Alarm Panel (Non-modal) */}
+            {alarms.active && alarms.active.length > 0 && !alarmDismissed && (
+                <div className="fixed bottom-4 right-4 z-40 max-w-md w-full px-2 pointer-events-auto">
+                    <div className={`bg-gray-900/95 border-2 rounded-xl p-4 shadow-2xl flex flex-col gap-3 text-white transition-all backdrop-blur-md ${alarms.silenced ? 'border-yellow-500 shadow-yellow-900/40' : 'border-red-500 shadow-red-900/50'}`}>
+                        <div className="flex items-center justify-between border-b border-gray-800 pb-2">
+                            <div className="flex items-center gap-2">
+                                <span className="text-2xl animate-bounce">{alarms.silenced ? '🔕' : '🚨'}</span>
+                                <div>
+                                    <h2 className={`text-base font-bold uppercase tracking-wide ${alarms.silenced ? 'text-yellow-400' : 'text-red-500'}`}>
+                                        {alarms.silenced ? `SILENCED (${alarms.silence_time_left}s left)` : `ALARM ACTIVE (${alarms.active.length})`}
+                                    </h2>
+                                    <p className="text-[11px] text-gray-400 font-mono">
+                                        {alarms.silenced ? 'Buzzer Muted' : 'Buzzer Sounding'}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <button
+                                    onClick={() => setAlarmMinimized(!alarmMinimized)}
+                                    className="p-1 px-2.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs border border-gray-700 transition-all flex items-center gap-1"
+                                    title={alarmMinimized ? "Expand Dialog" : "Minimize Dialog"}
+                                >
+                                    {alarmMinimized ? '➕ Expand' : '➖ Minimize'}
+                                </button>
+                                <button
+                                    onClick={() => setAlarmDismissed(true)}
+                                    className="p-1 px-2 rounded bg-gray-800 hover:bg-red-900/60 hover:border-red-500 text-gray-400 hover:text-red-200 font-bold text-xs border border-gray-700 transition-all"
+                                    title="Hide Notification Window"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+
+                        {!alarmMinimized ? (
+                            <>
+                                <div className="flex flex-col gap-2 max-h-[200px] overflow-y-auto pr-1">
+                                    {alarms.active.map((alarm, idx) => (
+                                        <div key={idx} className="bg-red-950/40 border border-red-900/60 p-2.5 rounded-lg flex flex-col gap-0.5 text-xs">
+                                            <div className="flex justify-between items-center">
+                                                <span className="font-bold text-red-400">{alarm.name}</span>
+                                                <span className="font-mono bg-red-900/60 text-red-200 px-1.5 py-0.5 rounded text-[10px] font-bold">{alarm.code}</span>
+                                            </div>
+                                            <p className="text-gray-300">{alarm.desc}</p>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="flex gap-2 pt-1">
+                                    <button
+                                        onClick={async () => {
+                                            if (!alarms.silenced) {
+                                                await fetch('/api/control/alarm/silence', { method: 'POST' });
+                                            }
+                                        }}
+                                        disabled={alarms.silenced}
+                                        className={`flex-1 py-2 font-bold text-sm rounded-lg shadow transition-all ${
+                                            alarms.silenced
+                                                ? 'bg-gray-700 text-gray-400 opacity-50 cursor-not-allowed border border-gray-600'
+                                                : 'bg-red-600 hover:bg-red-500 text-white active:scale-95'
+                                        }`}
+                                    >
+                                        {alarms.silenced ? `Silenced (${alarms.silence_time_left}s)` : 'Silence Buzzer (5 Min)'}
+                                    </button>
+                                    <button
+                                        onClick={() => sendState(0)}
+                                        className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold text-xs rounded-lg border border-gray-600 transition-all uppercase tracking-wide"
+                                        title="Switch system to Standby"
+                                    >
+                                        Set Standby
+                                    </button>
+                                    <button
+                                        onClick={() => setAlarmDismissed(true)}
+                                        className="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs rounded-lg border border-gray-600 transition-all"
+                                        title="Hide Window"
+                                    >
+                                        Hide
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="flex justify-between items-center text-xs pt-1">
+                                <span className="text-gray-300 font-medium truncate max-w-[200px]">
+                                    {alarms.active.map(a => a.name).join(', ')}
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                    {!alarms.silenced && (
+                                        <button
+                                            onClick={async () => {
+                                                await fetch('/api/control/alarm/silence', { method: 'POST' });
+                                            }}
+                                            className="bg-red-600 hover:bg-red-500 text-white font-bold px-2 py-1 rounded text-xs shadow"
+                                        >
+                                            Silence
+                                        </button>
+                                    )}
+                                    <button
+                                        onClick={() => setAlarmDismissed(true)}
+                                        className="bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white px-2 py-1 rounded text-xs border border-gray-700"
+                                        title="Hide Window"
+                                    >
+                                        Hide
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+const TelemetryChart = memo(function TelemetryChart({
+    historySnapshot,
+    timeRange,
+    setTimeRange,
+    onRefresh,
+    isRefreshing,
+    livePointHandlerRef
+}) {
+    const canvasRef = useRef(null);
+    const chartInstanceRef = useRef(null);
+    const isLive = timeRange === LIVE_RANGE_HOURS;
+    const isLiveRef = useRef(isLive);
+    const timeRangeRef = useRef(timeRange);
+    const lastDrawPerfRef = useRef(0);
+    const pendingDrawTimerRef = useRef(null);
+
+    useEffect(() => {
+        isLiveRef.current = isLive;
+        timeRangeRef.current = timeRange;
+    }, [isLive, timeRange]);
+
+    const formatDatasetData = useCallback((dataList) => {
+        const weightPts = [];
+        const speedPts = [];
+        const feedResPts = [];
+        const feedPrePts = [];
+        const liqReacPts = [];
+        const gasIntPts = [];
+        const gasExtPts = [];
+
+        if (Array.isArray(dataList) && dataList.length > 0) {
+            // Ensure ascending timestamp order for Chart.js normalized binary-search slicing
+            const prepared = dataList.map(item => ({
+                item,
+                tVal: parseTsMs(item.ts)
+            }));
+            for (let i = 1; i < prepared.length; i++) {
+                if (prepared[i].tVal < prepared[i - 1].tVal) {
+                    prepared.sort((a, b) => a.tVal - b.tVal);
+                    break;
+                }
+            }
+
+            for (let i = 0; i < prepared.length; i++) {
+                const { item, tVal } = prepared[i];
+                const s = item.sensors || {};
+                const p = item.pump || {};
+
+                weightPts.push({ x: tVal, y: toFiniteOrNull(s.weight) });
+                speedPts.push({ x: tVal, y: toFiniteOrNull(p.speed) });
+                feedResPts.push({ x: tVal, y: toFiniteOrNull(s.t_feed_res) });
+                feedPrePts.push({ x: tVal, y: toFiniteOrNull(s.t_feed_pre) });
+                liqReacPts.push({ x: tVal, y: toFiniteOrNull(s.t_liq_reac) });
+                gasIntPts.push({ x: tVal, y: toFiniteOrNull(s.t_gas_reac_int) });
+                gasExtPts.push({ x: tVal, y: toFiniteOrNull(s.t_gas_reac_ext) });
+            }
+        }
+        return [weightPts, speedPts, feedResPts, feedPrePts, liqReacPts, gasIntPts, gasExtPts];
+    }, []);
+
+    // Create a single Chart.js instance once on mount; destroy only on unmount
+    useEffect(() => {
+        if (!canvasRef.current) return;
+        const ctx = canvasRef.current.getContext('2d');
+        const now = Date.now();
+
+        const datasets = [
+            {
+                label: 'Weight (Kg)',
+                yAxisID: 'yWeight',
+                borderColor: '#14B8A6',
+                backgroundColor: '#14B8A6',
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                data: []
+            },
+            {
+                label: 'Pump Speed',
+                yAxisID: 'yTemp',
+                borderColor: '#818CF8',
+                backgroundColor: '#818CF8',
+                borderWidth: 2,
+                stepped: 'after',
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                data: []
+            },
+            {
+                label: 'Feed Res (°C)',
+                yAxisID: 'yTemp',
+                borderColor: '#2DD4BF',
+                backgroundColor: '#2DD4BF',
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                data: []
+            },
+            {
+                label: 'Feed Pre (°C)',
+                yAxisID: 'yTemp',
+                borderColor: '#FBBF24',
+                backgroundColor: '#FBBF24',
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                data: []
+            },
+            {
+                label: 'Liq Reac (°C)',
+                yAxisID: 'yTemp',
+                borderColor: '#EF4444',
+                backgroundColor: '#EF4444',
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                data: []
+            },
+            {
+                label: 'Gas Int (°C)',
+                yAxisID: 'yTemp',
+                borderColor: '#A78BFA',
+                backgroundColor: '#A78BFA',
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                data: []
+            },
+            {
+                label: 'Gas Ext (°C)',
+                yAxisID: 'yTemp',
+                borderColor: '#6366F1',
+                backgroundColor: '#6366F1',
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                data: []
+            }
+        ];
+
+        const config = {
+            type: 'line',
+            data: { datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                parsing: false,
+                normalized: true,
+                spanGaps: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'nearest'
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#9CA3AF',
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1F2937',
+                        titleColor: '#F3F4F6',
+                        bodyColor: '#F3F4F6',
+                        borderColor: '#4B5563',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'time',
+                        time: {
+                            displayFormats: {
+                                second: 'HH:mm:ss',
+                                minute: 'HH:mm',
+                                hour: 'HH:mm',
+                                day: 'MMM d HH:mm'
+                            },
+                            tooltipFormat: 'yyyy-MM-dd HH:mm:ss'
+                        },
+                        min: now - LIVE_WINDOW_MS,
+                        max: now,
+                        ticks: {
+                            color: '#9CA3AF',
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 8
+                        },
+                        grid: { color: '#374151' }
+                    },
+                    yWeight: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: { display: true, text: 'Weight (Kg)', color: '#14B8A6' },
+                        ticks: { color: '#9CA3AF' },
+                        grid: { color: '#374151' }
+                    },
+                    yTemp: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: { display: true, text: 'Temp (°C) / RPM', color: '#818CF8' },
+                        ticks: { color: '#9CA3AF' },
+                        grid: { drawOnChartArea: false }
+                    }
+                }
+            }
+        };
+
+        const chartInstance = new Chart(ctx, config);
+        chartInstanceRef.current = chartInstance;
+
+        return () => {
+            if (pendingDrawTimerRef.current) {
+                clearTimeout(pendingDrawTimerRef.current);
+                pendingDrawTimerRef.current = null;
+            }
+            chartInstance.destroy();
+            chartInstanceRef.current = null;
+        };
+    }, []);
+
+    // Register 1Hz incremental append handler for Live Mode (O(1) dataset mutation, 1 FPS max redraw)
+    useEffect(() => {
+        const pushOrReplaceSorted = (arr, x, y, cutoffMs) => {
+            const len = arr.length;
+            if (len > 0) {
+                const last = arr[len - 1];
+                if (x < last.x) {
+                    return;
+                }
+                if (x === last.x) {
+                    last.y = y;
+                    return;
+                }
+            }
+            arr.push({ x, y });
+            while (arr.length > 0 && arr[0].x < cutoffMs) {
+                arr.shift();
+            }
+            while (arr.length > MAX_LIVE_POINTS) {
+                arr.shift();
+            }
+        };
+
+        const flushLiveDraw = (anchorMs) => {
+            const chart = chartInstanceRef.current;
+            if (!chart || !isLiveRef.current) return;
+            chart.options.scales.x.min = anchorMs - LIVE_WINDOW_MS;
+            chart.options.scales.x.max = anchorMs;
+            chart.update('none');
+            lastDrawPerfRef.current = performance.now();
+        };
+
+        livePointHandlerRef.current = (msg) => {
+            const chart = chartInstanceRef.current;
+            if (!chart || !isLiveRef.current) return;
+
+            const tsMs = parseTsMs(msg.ts);
+            const cutoffMs = tsMs - LIVE_WINDOW_MS;
+            const s = msg.sensors || {};
+            const p = msg.pump || {};
+            const values = [
+                toFiniteOrNull(s.weight),
+                toFiniteOrNull(p.speed),
+                toFiniteOrNull(s.t_feed_res),
+                toFiniteOrNull(s.t_feed_pre),
+                toFiniteOrNull(s.t_liq_reac),
+                toFiniteOrNull(s.t_gas_reac_int),
+                toFiniteOrNull(s.t_gas_reac_ext)
+            ];
+
+            for (let i = 0; i < values.length; i++) {
+                pushOrReplaceSorted(chart.data.datasets[i].data, tsMs, values[i], cutoffMs);
+            }
+
+            const elapsed = performance.now() - lastDrawPerfRef.current;
+            if (elapsed >= LIVE_DRAW_MIN_INTERVAL_MS) {
+                if (pendingDrawTimerRef.current) {
+                    clearTimeout(pendingDrawTimerRef.current);
+                    pendingDrawTimerRef.current = null;
+                }
+                flushLiveDraw(tsMs);
+            } else if (!pendingDrawTimerRef.current) {
+                pendingDrawTimerRef.current = setTimeout(() => {
+                    pendingDrawTimerRef.current = null;
+                    const ds0 = chartInstanceRef.current?.data?.datasets?.[0]?.data;
+                    const latestX = ds0 && ds0.length > 0 ? ds0[ds0.length - 1].x : Date.now();
+                    flushLiveDraw(latestX);
+                }, LIVE_DRAW_MIN_INTERVAL_MS - elapsed);
+            }
+        };
+
+        return () => {
+            livePointHandlerRef.current = null;
+        };
+    }, [livePointHandlerRef]);
+
+    // Bulk load snapshot only on initial seed, timeRange switch, or manual Refresh click
+    useEffect(() => {
+        const chart = chartInstanceRef.current;
+        if (!chart) return;
+
+        if (pendingDrawTimerRef.current) {
+            clearTimeout(pendingDrawTimerRef.current);
+            pendingDrawTimerRef.current = null;
+        }
+
+        const seriesList = formatDatasetData(historySnapshot.points);
+        for (let i = 0; i < seriesList.length; i++) {
+            chart.data.datasets[i].data = seriesList[i];
+        }
+
+        const ds0 = seriesList[0];
+        const anchorMs = Math.max(Date.now(), ds0.length > 0 ? ds0[ds0.length - 1].x : 0);
+        const windowMs = (timeRange === LIVE_RANGE_HOURS) ? LIVE_WINDOW_MS : (timeRange * 3600 * 1000);
+        chart.options.scales.x.min = anchorMs - windowMs;
+        chart.options.scales.x.max = anchorMs;
+
+        chart.update('none');
+        lastDrawPerfRef.current = performance.now();
+    }, [historySnapshot, timeRange, formatDatasetData]);
+
+    return (
+        <div className="flex-1 bg-gray-800 p-4 rounded-lg min-h-[400px] border border-gray-700 shadow-inner flex flex-col">
+            <div className="flex flex-wrap justify-between items-center mb-4 gap-2">
+                <div className="flex items-center gap-2">
+                    <h2 className="text-lg font-bold text-gray-300">Telemetry Chart</h2>
+                    <span className={`px-2 py-0.5 text-xs font-semibold rounded border ${
+                        isLive
+                            ? 'bg-emerald-950/80 text-emerald-400 border-emerald-700'
+                            : 'bg-blue-950/80 text-blue-400 border-blue-700'
+                    }`}>
+                        {isLive ? '🔴 LIVE STREAMING' : '📜 HISTORICAL (STATIC)'}
+                    </span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <select className="bg-gray-700 text-white border border-gray-600 rounded px-2.5 py-1 text-sm outline-none cursor-pointer hover:bg-gray-650"
+                        value={timeRange} onChange={(e) => setTimeRange(parseFloat(e.target.value))}>
+                        <option value={0.083}>Last 5 Minutes (Live)</option>
+                        <option value={0.5}>Last 30 Minutes</option>
+                        <option value={1}>Last 1 Hour</option>
+                        <option value={6}>Last 6 Hours</option>
+                        <option value={24}>Last 24 Hours</option>
+                        <option value={72}>Last 72 Hours</option>
+                    </select>
+                    <button
+                        onClick={() => onRefresh && onRefresh()}
+                        disabled={isRefreshing}
+                        className="flex items-center gap-1.5 bg-gray-700 hover:bg-gray-600 active:bg-gray-500 text-gray-200 border border-gray-600 px-3 py-1 rounded text-sm font-medium transition-all disabled:opacity-50 cursor-pointer shadow-sm"
+                        title="Query database for updated data"
+                    >
+                        <span className={`inline-block text-xs ${isRefreshing ? 'animate-spin' : ''}`}>🔄</span>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </div>
+            <div className="relative flex-1 min-h-[350px]">
+                <canvas ref={canvasRef}></canvas>
+            </div>
+        </div>
+    );
+});
+
+function AlarmConfigModal({ onClose }) {
+    const [cfg, setCfg] = useState({
+        preheater: { low: 100, high: 180 },
+        liquid: { low: 170, high: 220 },
+        gas: { low: 180, high: 270 }
+    });
+    const [saving, setSaving] = useState(false);
+    const [msg, setMsg] = useState("");
+
+    useEffect(() => {
+        fetch('/api/config/alarms')
+            .then(r => r.json())
+            .then(data => { if (data && data.preheater) setCfg(data); })
+            .catch(e => console.error("Error loading alarm config", e));
+    }, []);
+
+    const handleSave = async () => {
+        setSaving(true);
+        try {
+            await fetch('/api/config/alarms', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(cfg)
+            });
+            setMsg("Settings Saved Successfully!");
+            setTimeout(() => onClose(), 800);
+        } catch (e) {
+            alert("Failed to save alarm settings");
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const updateField = (zone, type, val) => {
+        const num = parseFloat(val) || 0;
+        setCfg(prev => ({
+            ...prev,
+            [zone]: { ...prev[zone], [type]: num }
+        }));
+    };
+
+    return (
+        <div className="fixed top-16 right-4 z-50 max-w-md w-full p-2 pointer-events-auto">
+            <div className="bg-gray-800/95 border-2 border-blue-500/80 rounded-xl p-5 shadow-2xl flex flex-col gap-4 text-white backdrop-blur-md">
+                <div className="flex justify-between items-center border-b border-gray-700 pb-3">
+                    <h2 className="text-xl font-bold text-blue-400">⚙ Alarm Temperature Limits</h2>
+                    <button onClick={onClose} className="text-gray-400 hover:text-white font-bold text-xl px-2 py-0.5 rounded hover:bg-gray-700 transition-all">&times;</button>
+                </div>
+
+                {msg && <div className="bg-green-900/60 border border-green-700 text-green-300 p-2 rounded text-center text-sm font-bold">{msg}</div>}
+
+                <div className="flex flex-col gap-4">
+                    {/* Preheater */}
+                    <div className="bg-gray-900 p-3 rounded-lg border border-gray-700 flex flex-col gap-2">
+                        <span className="font-bold text-teal-400">Feedstock Preheater</span>
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                                <label className="text-gray-400 block text-xs">Low Temp (°C)</label>
+                                <input type="number" className="w-full bg-gray-800 border border-gray-600 rounded p-1 text-white outline-none focus:border-blue-500"
+                                    value={cfg.preheater.low} onChange={e => updateField('preheater', 'low', e.target.value)} />
+                            </div>
+                            <div>
+                                <label className="text-gray-400 block text-xs">High Temp (°C)</label>
+                                <input type="number" className="w-full bg-gray-800 border border-gray-600 rounded p-1 text-white outline-none focus:border-blue-500"
+                                    value={cfg.preheater.high} onChange={e => updateField('preheater', 'high', e.target.value)} />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Liquid Reactor */}
+                    <div className="bg-gray-900 p-3 rounded-lg border border-gray-700 flex flex-col gap-2">
+                        <span className="font-bold text-red-400">Liquid Phase Reactor</span>
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                                <label className="text-gray-400 block text-xs">Low Temp (°C)</label>
+                                <input type="number" className="w-full bg-gray-800 border border-gray-600 rounded p-1 text-white outline-none focus:border-blue-500"
+                                    value={cfg.liquid.low} onChange={e => updateField('liquid', 'low', e.target.value)} />
+                            </div>
+                            <div>
+                                <label className="text-gray-400 block text-xs">High Temp (°C)</label>
+                                <input type="number" className="w-full bg-gray-800 border border-gray-600 rounded p-1 text-white outline-none focus:border-blue-500"
+                                    value={cfg.liquid.high} onChange={e => updateField('liquid', 'high', e.target.value)} />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Gas Reactor */}
+                    <div className="bg-gray-900 p-3 rounded-lg border border-gray-700 flex flex-col gap-2">
+                        <span className="font-bold text-purple-400">Gas Phase Reactor (Avg)</span>
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                                <label className="text-gray-400 block text-xs">Low Temp (°C)</label>
+                                <input type="number" className="w-full bg-gray-800 border border-gray-600 rounded p-1 text-white outline-none focus:border-blue-500"
+                                    value={cfg.gas.low} onChange={e => updateField('gas', 'low', e.target.value)} />
+                            </div>
+                            <div>
+                                <label className="text-gray-400 block text-xs">High Temp (°C)</label>
+                                <input type="number" className="w-full bg-gray-800 border border-gray-600 rounded p-1 text-white outline-none focus:border-blue-500"
+                                    value={cfg.gas.high} onChange={e => updateField('gas', 'high', e.target.value)} />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex gap-2 justify-end mt-2">
+                    <button onClick={onClose} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded font-bold">Cancel</button>
+                    <button onClick={handleSave} disabled={saving} className="px-6 py-2 bg-blue-600 hover:bg-blue-500 rounded font-bold disabled:opacity-50">
+                        {saving ? "Saving..." : "Save Settings"}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function RunManagerModal({ status, onComplete }) {
+    const [step, setStep] = useState(status.has_data ? "DETECTED" : "NEW_NAME");
+    const [runName, setRunName] = useState("");
+
+    const handleResume = async () => {
+        try {
+            await fetch('/api/run/resume', { method: 'POST' });
+        } catch (e) {
+            console.error("Error resuming run configuration", e);
+        }
+        onComplete();
+    };
+
+    const handleExportAndClear = () => {
+        window.location.href = '/api/run/export';
+        setTimeout(() => setStep("NEW_NAME"), 1500); // Give it a moment to trigger download
+    };
+
+    const handleClearOnly = () => {
+        setStep("NEW_NAME");
+    };
+
+    const handleStartNew = async () => {
+        if (!runName) return alert("Please enter a Run Name");
+        await fetch(`/api/run/new?run_name=${encodeURIComponent(runName)}`, { method: 'POST' });
+        onComplete();
+    };
+
+    if (step === "DETECTED") {
+        return (
+            <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50">
+                <div className="bg-gray-800 p-8 rounded-xl border border-gray-600 max-w-md w-full shadow-2xl">
+                    <h2 className="text-2xl font-bold mb-4 text-blue-400">Run Session Detected</h2>
+                    <p className="text-gray-300 mb-6">There is data in the database from a previous run: <span className="font-bold text-white bg-gray-700 px-2 py-1 rounded">{status.current_run_name || 'Unnamed Run'}</span></p>
+                    <div className="flex flex-col gap-3">
+                        <button onClick={handleResume} className="bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-bold text-white shadow">Resume Run</button>
+                        <div className="border-t border-gray-700 my-3"></div>
+                        <p className="text-sm text-gray-400 mb-1">Start a New Run:</p>
+                        <button onClick={handleExportAndClear} className="bg-green-600 hover:bg-green-500 py-3 rounded-lg font-bold text-white shadow">Export Data & Start New</button>
+                        <button onClick={handleClearOnly} className="bg-red-600 hover:bg-red-500 py-3 rounded-lg font-bold text-white shadow">Discard Data & Start New</button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (step === "NEW_NAME") {
+        return (
+            <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50">
+                <div className="bg-gray-800 p-8 rounded-xl border border-gray-600 max-w-md w-full shadow-2xl">
+                    <h2 className="text-2xl font-bold mb-4 text-blue-400">Start New Run</h2>
+                    <p className="text-gray-300 mb-4">Please name this reactor session. This name will be used for the exported CSV file later.</p>
+                    <input type="text"
+                        className="w-full bg-gray-900 border border-gray-600 rounded-lg p-3 text-white mb-6 focus:border-blue-500 outline-none"
+                        value={runName}
+                        onChange={e => setRunName(e.target.value)}
+                        placeholder="e.g., Batch_001_H2_Test"
+                        autoFocus
+                    />
+                    <button onClick={handleStartNew} className="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-bold text-white shadow">Start Recording</button>
+                </div>
+            </div>
+        );
+    }
+    return null;
+}
+
+function FlowCard({ title, flow, sp, onSet, connected }) {
+    const [val, setVal] = useState(sp);
+
+    // Mask content if disconnected
+    const isDisconnected = connected === false;
+
+    return (
+        <div className={`bg-gray-800 p-4 rounded-lg border border-purple-500 shadow shadow-purple-900/20 relative overflow-hidden transition-all ${isDisconnected ? 'grayscale opacity-50' : ''}`}>
+            {isDisconnected && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80 z-10 backdrop-blur-sm">
+                    <span className="text-red-500 font-bold border border-red-500 px-2 py-1 rounded bg-red-900/20 animate-pulse">DISCONNECTED</span>
+                </div>
+            )}
+
+            <h3 className="text-lg font-semibold text-purple-300 mb-2">{title}</h3>
+            <div className="flex justify-between items-end mb-4">
+                <div>
+                    <div className="text-4xl font-mono">{(flow || 0).toFixed(1)}</div>
+                    <div className="text-sm text-gray-500">SCCM</div>
+                </div>
+                <div className="text-right">
+                    <div className="text-sm text-gray-400">Setpoint</div>
+                    <div className="text-xl font-mono text-purple-300">{(sp || 0).toFixed(0)}</div>
+                </div>
+            </div>
+            <div className="flex gap-2">
+                <input type="number"
+                    className="bg-gray-900 border border-gray-600 rounded px-2 py-1 w-20 text-white focus:border-purple-500 outline-none"
+                    value={val} onChange={(e) => setVal(e.target.value)} disabled={isDisconnected} />
+                <button
+                    className="bg-purple-600 px-3 py-1 rounded hover:bg-purple-500 disabled:bg-gray-600"
+                    onClick={() => onSet(val)} disabled={isDisconnected}>SET</button>
+            </div>
+        </div>
+    );
+}
+
+function parseExactError(statusMask, bitMask, errCode, isRtd = false) {
+    if (!statusMask || !(statusMask & bitMask)) return null;
+    if (!errCode || errCode === 0) return "PERSISTENT FAULT";
+    let parts = [];
+    if (isRtd) {
+        if (errCode & 0x04) parts.push("Voltage OOR (0x04)");
+        if (errCode & 0x08) parts.push("RTDIn-/Force- Open (0x08)");
+        if (errCode & 0x10) parts.push("RefIn- Low/Open (0x10)");
+        if (errCode & 0x20) parts.push("RefIn- High (0x20)");
+        if (errCode & 0x40) parts.push("Low Temp Threshold (0x40)");
+        if (errCode & 0x80) parts.push("High Temp Threshold (0x80)");
+    } else {
+        if (errCode & 0x01) parts.push("Open Circuit (0x01)");
+        if (errCode & 0x02) parts.push("Short to GND (0x02)");
+        if (errCode & 0x04) parts.push("Short to VCC (0x04)");
+        if (errCode & 0x08) parts.push("Comm Fault / NaN (0x08)");
+    }
+    return parts.length > 0 ? parts.join(", ") : `Fault 0x${errCode.toString(16)}`;
+}
+
+function SensorCard({ title, value, unit, color, border, connected, errorMsg }) {
+    const isDisconnected = connected === false;
+    const hasError = Boolean(errorMsg);
+    const isValid = value !== null && value !== undefined && !isNaN(value) && !hasError;
+
+    return (
+        <div className={`bg-gray-800 p-4 rounded-lg border ${hasError ? 'border-red-500 bg-red-950/20' : border} shadow opacity-90 relative overflow-hidden ${isDisconnected ? 'grayscale opacity-50' : ''}`}>
+            {isDisconnected && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80 z-10 backdrop-blur-sm">
+                    <span className="text-red-500 font-bold border border-red-500 px-2 py-1 rounded bg-red-900/20 animate-pulse">DISCONNECTED</span>
+                </div>
+            )}
+            <h3 className={`text-lg font-semibold mb-2 ${color}`}>{title}</h3>
+            <div>
+                <div className={`text-4xl font-mono ${isValid ? '' : 'text-red-400 font-bold'}`}>{isValid ? value.toFixed(2) : (hasError ? 'FAULT' : 'ERR')}</div>
+                {hasError ? (
+                    <div className="text-xs text-red-400 font-mono mt-1 bg-red-900/40 p-1 rounded border border-red-800 animate-pulse">
+                        ⚠️ {errorMsg}
+                    </div>
+                ) : (
+                    <div className="text-sm text-gray-500">{unit}</div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function ZoneCard({ title, temp, sub, sp, out, onSetSp, connected, errorMsg }) {
+    const [val, setVal] = useState(sp);
+    const [rate, setRate] = useState(0);
+
+    React.useEffect(() => {
+        if (sp !== undefined && sp !== null) {
+            setVal(sp);
+        }
+    }, [sp]);
+
+    const isDisconnected = connected === false;
+    const hasError = Boolean(errorMsg);
+    const isValid = temp !== null && temp !== undefined && !isNaN(temp) && !hasError;
+
+    return (
+        <div className={`bg-gray-800 p-4 rounded-lg border ${hasError ? 'border-red-500 bg-red-950/20' : (isValid ? 'border-gray-700' : 'border-red-600')} relative overflow-hidden ${isDisconnected ? 'grayscale opacity-50' : ''}`}>
+            {isDisconnected && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80 z-10 backdrop-blur-sm">
+                    <span className="text-red-500 font-bold border border-red-500 px-2 py-1 rounded bg-red-900/20 animate-pulse">DISCONNECTED</span>
+                </div>
+            )}
+
+            <h3 className="text-lg font-semibold text-gray-300 mb-2">{title}</h3>
+            <div className="flex justify-between items-end mb-4">
+                <div>
+                    <div className={`text-4xl font-mono ${isValid ? '' : 'text-red-400 font-bold'}`}>{isValid ? temp.toFixed(1) + '°C' : (hasError ? 'FAULT' : 'ERR')}</div>
+                    {hasError ? (
+                        <div className="text-[11px] text-red-400 font-mono mt-1 bg-red-900/40 p-1 rounded border border-red-800 animate-pulse">
+                            ⚠️ {errorMsg}
+                        </div>
+                    ) : (
+                        sub && <div className="text-xs text-gray-400 font-mono mt-1">{sub}</div>
+                    )}
+                    <div className="text-sm text-gray-500 mt-1">Output: <span className={out > 0 ? "text-orange-400" : "text-gray-600"}>{(out / 10).toFixed(0)}%</span></div>
+                </div>
+                <div className="text-right">
+                    <div className="text-sm text-gray-400">Setpoint</div>
+                    <div className="text-xl font-mono text-blue-300">{(sp || 0).toFixed(0)}&deg;C</div>
+                </div>
+            </div>
+            <div className="flex gap-2 items-center">
+                <div className="flex flex-col">
+                    <label className="text-[10px] text-gray-500 uppercase tracking-wider">Target</label>
+                    <input type="number"
+                        className="bg-gray-900 border border-gray-600 rounded px-2 py-1 w-20 text-white focus:border-blue-500 outline-none"
+                        value={val} onChange={(e) => setVal(e.target.value)} disabled={isDisconnected} />
+                </div>
+                <div className="flex flex-col">
+                    <label className="text-[10px] text-gray-500 uppercase tracking-wider">Rate/min</label>
+                    <input type="number"
+                        className="bg-gray-900 border border-gray-600 rounded px-2 py-1 w-16 text-white focus:border-blue-500 outline-none"
+                        placeholder="Opt"
+                        value={rate} onChange={(e) => setRate(e.target.value)} disabled={isDisconnected} />
+                </div>
+                <button
+                    className="bg-blue-600 px-3 py-1 rounded hover:bg-blue-500 h-9 mt-4 text-sm font-bold uppercase tracking-wide disabled:bg-gray-600"
+                    onClick={() => onSetSp(val, rate)} disabled={isDisconnected}>SET</button>
+            </div>
+        </div>
+    );
+}
+
+function LoadCellCard({ weight, onTare, onCalibrate }) {
+    const [knownWeight, setKnownWeight] = useState("");
+
+    return (
+        <div className="bg-gray-800 p-4 rounded-lg border border-teal-500 shadow shadow-teal-900/20 relative overflow-hidden">
+            <h3 className="text-lg font-semibold text-teal-400 mb-2">Weight Scale</h3>
+            <div className="flex justify-between items-end mb-4">
+                <div>
+                    <div className="text-4xl font-mono">{(weight || 0).toFixed(3)}</div>
+                    <div className="text-sm text-gray-500">Kg</div>
+                </div>
+            </div>
+            <div className="flex flex-col gap-2">
+                <button
+                    className="bg-teal-600 px-3 py-1 rounded hover:bg-teal-500 font-bold tracking-wider"
+                    onClick={onTare}>TARE</button>
+                <div className="flex gap-2">
+                    <input type="number" placeholder="Known (Kg)"
+                        className="bg-gray-900 border border-gray-600 rounded px-2 py-1 w-full text-white focus:border-teal-500 outline-none text-sm"
+                        value={knownWeight} onChange={(e) => setKnownWeight(e.target.value)} />
+                    <button
+                        className="bg-orange-600 px-3 py-1 rounded hover:bg-orange-500 text-sm font-bold"
+                        onClick={() => {
+                            if (knownWeight && parseFloat(knownWeight) > 0) {
+                                onCalibrate(parseFloat(knownWeight));
+                                setKnownWeight("");
+                            } else {
+                                alert("Please enter a valid known weight in Kg.");
+                            }
+                        }}>CALIBRATE</button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function PumpCard({ pump }) {
+    const [localMin, setLocalMin] = useState(0);
+    const [localMax, setLocalMax] = useState(0);
+    const [localSpeed, setLocalSpeed] = useState(0);
+    const [localDir, setLocalDir] = useState(0);
+
+    // Sync with telemetry if updated / restored
+    React.useEffect(() => {
+        if (pump) {
+            if (pump.auto_min !== undefined) setLocalMin(pump.auto_min);
+            if (pump.auto_max !== undefined) setLocalMax(pump.auto_max);
+            if (pump.auto_rec_rpm !== undefined && pump.mode === 'auto') setLocalSpeed(pump.auto_rec_rpm);
+            else if (pump.speed !== undefined) setLocalSpeed(pump.speed);
+            if (pump.dir !== undefined) setLocalDir(pump.dir);
+        }
+    }, [pump?.auto_min, pump?.auto_max, pump?.auto_rec_rpm, pump?.speed, pump?.dir, pump?.mode]);
+
+    const isAuto = pump?.mode === 'auto';
+    const isDisconnected = pump?.connected === false;
+    const errMsg = pump?.error || "TIMEOUT OR NO RESPONSE";
+
+    return (
+        <div className={`bg-gray-800 p-4 rounded-lg border border-indigo-500 shadow shadow-indigo-900/20 relative overflow-hidden flex flex-col justify-between ${isDisconnected ? 'grayscale opacity-80' : ''}`}>
+            {isDisconnected && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80 z-10 backdrop-blur-sm">
+                    <span className="text-red-500 font-bold border border-red-500 px-2 py-1 rounded bg-red-900/20 animate-pulse text-xs tracking-wider">MODBUS ERR: {errMsg.toUpperCase()}</span>
+                </div>
+            )}
+
+            <h3 className="text-lg font-semibold text-indigo-400 mb-2">Feedstock Pump</h3>
+
+            <div className="mb-4 text-sm">
+                <div className="flex justify-between items-center mb-1">
+                    <span className="text-gray-400">Status</span>
+                    <span className={`font-bold ${pump?.running ? 'text-green-400' : 'text-red-400'}`}>{pump?.running ? 'RUNNING' : 'STOPPED'}</span>
+                </div>
+                <div className="flex justify-between items-center mb-1">
+                    <span className="text-gray-400">Direction</span>
+                    <span className="text-gray-200">{pump?.dir === 0 ? 'CW' : 'CCW'}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                    <span className="text-gray-400">Speed</span>
+                    <span className="text-gray-200">{pump?.speed || 0} / 350 RPM</span>
+                </div>
+            </div>
+
+            {/* Mode Switch Tabs */}
+            <div className="flex mb-3 bg-gray-900 rounded p-1">
+                <button
+                    className={`flex-1 py-1 text-sm rounded ${!isAuto ? 'bg-indigo-600 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                    onClick={() => { fetch(`/api/control/pump/manual?state=${pump?.running ? 'run' : 'stop'}&dir=${pump?.dir || 0}&speed=${pump?.speed || 0}`, { method: 'POST' }); }}>Manual</button>
+                <button
+                    className={`flex-1 py-1 text-sm rounded ${isAuto ? 'bg-indigo-600 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                    onClick={() => { fetch(`/api/control/pump/auto?min_w=${pump?.auto_min || 0}&max_w=${pump?.auto_max || 0}&rec_rpm=${pump?.auto_rec_rpm || 0}&dir=${pump?.auto_dir || 0}`, { method: 'POST' }); }}>Auto</button>
+            </div>
+
+            {!isAuto ? (
+                <div className="flex flex-col gap-2">
+                    <div className="flex justify-between items-center">
+                        <label className="text-sm text-gray-400">Dir</label>
+                        <select className="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white text-sm"
+                            value={localDir} onChange={(e) => setLocalDir(parseInt(e.target.value))}>
+                            <option value={0}>CW</option>
+                            <option value={1}>CCW</option>
+                        </select>
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <label className="text-sm text-gray-400">Speed</label>
+                        <input type="number" min="0" max="350" className="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white text-sm w-20"
+                            value={localSpeed} onChange={(e) => setLocalSpeed(e.target.value)} />
+                    </div>
+                    <div className="flex gap-2 mt-2">
+                        <button className="flex-1 bg-green-600 hover:bg-green-500 py-1 rounded text-sm font-bold"
+                            onClick={() => fetch(`/api/control/pump/manual?state=run&dir=${localDir}&speed=${localSpeed}`, { method: 'POST' })}>START</button>
+                        <button className="flex-1 bg-red-600 hover:bg-red-500 py-1 rounded text-sm font-bold"
+                            onClick={() => fetch(`/api/control/pump/manual?state=stop&dir=${localDir}&speed=${localSpeed}`, { method: 'POST' })}>STOP</button>
+                    </div>
+                </div>
+            ) : (
+                <div className="flex flex-col gap-2">
+                    <div className="flex justify-between items-center">
+                        <label className="text-sm text-gray-400">Min (Kg)</label>
+                        <input type="number" step="0.1" className="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white text-sm w-20"
+                            value={localMin} onChange={(e) => setLocalMin(e.target.value)} />
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <label className="text-sm text-gray-400">Max (Kg)</label>
+                        <input type="number" step="0.1" className="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white text-sm w-20"
+                            value={localMax} onChange={(e) => setLocalMax(e.target.value)} />
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <label className="text-sm text-gray-400">Rec. RPM</label>
+                        <input type="number" min="0" max="350" className="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white text-sm w-20"
+                            value={localSpeed} onChange={(e) => setLocalSpeed(e.target.value)} />
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <label className="text-sm text-gray-400">Dir</label>
+                        <select className="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white text-sm w-20"
+                            value={localDir} onChange={(e) => setLocalDir(parseInt(e.target.value))}>
+                            <option value={0}>CW</option>
+                            <option value={1}>CCW</option>
+                        </select>
+                    </div>
+                    <button className="w-full mt-2 bg-indigo-600 hover:bg-indigo-500 py-1 rounded text-sm font-bold"
+                        onClick={() => fetch(`/api/control/pump/auto?min_w=${localMin}&max_w=${localMax}&rec_rpm=${localSpeed}&dir=${localDir}`, { method: 'POST' })}>APPLY AUTO</button>
+                </div>
+            )}
+        </div>
+    );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
