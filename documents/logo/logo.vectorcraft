@@ -1,0 +1,3433 @@
+{
+  "format": "drawcraft",
+  "version": 1,
+  "generator": "VectorCraft 0.10.0",
+  "pdf": {
+    "mime": "application/pdf",
+    "data": "JVBERi0xLjcKJYCAgIAKCjEgMCBvYmoKPDwvVHlwZS9QYWdlcy9Db3VudCAxL0tpZHNbNiAwIFJdPj4KZW5kb2JqCjIgMCBvYmoKPDwvUHJvY1NldFsvUERGL1RleHQvSW1hZ2VDL0ltYWdlQl0vRm9udDw8L2YwIDMgMCBSPj4+PgplbmRvYmoKMyAwIG9iago8PC9UeXBlL0ZvbnQvU3VidHlwZS9UeXBlMC9CYXNlRm9udC9TWENER1IrQ29uc29sYXMtQm9sZC9FbmNvZGluZy9JZGVudGl0eS1IL0Rlc2NlbmRhbnRGb250c1s0IDAgUl0vVG9Vbmljb2RlIDggMCBSPj4KZW5kb2JqCjQgMCBvYmoKPDwvVHlwZS9Gb250L1N1YnR5cGUvQ0lERm9udFR5cGUyL0Jhc2VGb250L1NYQ0RHUitDb25zb2xhcy1Cb2xkL0NJRFN5c3RlbUluZm88PC9SZWdpc3RyeShBZG9iZSkvT3JkZXJpbmcoSWRlbnRpdHkpL1N1cHBsZW1lbnQgMD4+L0ZvbnREZXNjcmlwdG9yIDUgMCBSL0RXIDAvQ0lEVG9HSURNYXAvSWRlbnRpdHkvV1swIDE1IDU0OS44MDQ3XT4+CmVuZG9iago1IDAgb2JqCjw8L1R5cGUvRm9udERlc2NyaXB0b3IvRm9udE5hbWUvU1hDREdSK0NvbnNvbGFzLUJvbGQvRmxhZ3MgMTMxMDc3L0ZvbnRCQm94WzAgLTExLjIzMDQ2OSA1NDkuODA0NyA2NDguOTI1OF0vSXRhbGljQW5nbGUgMC9Bc2NlbnQgNzQyLjY3NTgvRGVzY2VudCAtMjU3LjMyNDIyL0NhcEhlaWdodCA2MzguMTgzNi9TdGVtViAxNjguNi9DSURTZXQgNyAwIFIvRm9udEZpbGUyIDkgMCBSPj4KZW5kb2JqCjYgMCBvYmoKPDwvVHlwZS9QYWdlL1Jlc291cmNlcyAyIDAgUi9NZWRpYUJveFswIDAgNjEyIDc5Ml0vQmxlZWRCb3hbMCAwIDYxMiA3OTJdL1RyaW1Cb3hbMCAwIDYxMiA3OTJdL1BhcmVudCAxIDAgUi9Db250ZW50cyAxMCAwIFI+PgplbmRvYmoKNyAwIG9iago8PC9MZW5ndGggMTAvRmlsdGVyL0ZsYXRlRGVjb2RlPj4Kc3Ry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czpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iICB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iICB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgIHhtbG5zOnhtcFRQZz0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3QvcGcvIiAgeG1sbnM6cGRmPSJodHRwOi8vbnMuYWRvYmUuY29tL3BkZi8xLjMvIiA+PGRjOnRpdGxlPjxyZGY6QWx0PjxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+VW50aXRsZWQtMTwvcmRmOmxpPjwvcmRmOkFsdD48L2RjOnRpdGxlPjx4bXA6Q3JlYXRvclRvb2w+VmVjdG9yQ3JhZnQ8L3htcDpDcmVhdG9yVG9vbD48cGRmOlByb2R1Y2VyPlZlY3RvckNyYWZ0PC9wZGY6UHJvZHVjZXI+PHhtcDpNb2RpZnlEYXRlPjIwMjYtMTAtMjdUMDI6NTI6MDgrMDA6MDA8L3htcDpNb2RpZnlEYXRlPjx4bXA6Q3JlYXRlRGF0ZT4yMDI2LTEwLTI3VDAyOjUyOjA4KzAwOjAwPC94bXA6Q3JlYXRlRGF0ZT48eG1wVFBnOk5QYWdlcz4xPC94bXBUUGc6TlBhZ2VzPjxkYzpmb3JtYXQ+YXBwbGljYXRpb24vcGRmPC9kYzpmb3JtYXQ+PHhtcE1NOkluc3RhbmNlSUQ+UHZuaGEzRHU4U0wrak4vV25nUHFNQT09PC94bXBNTTpJbnN0YW5jZUlEPjx4bXBNTTpEb2N1bWVudElEPlB2bmhhM0R1OFNMK2pOL1duZ1BxTUE9PTwveG1wTU06RG9jdW1lbnRJRD48eG1wTU06UmVuZGl0aW9uQ2xhc3M+cHJvb2Y8L3htcE1NOlJlbmRpdGlvbkNsYXNzPjxwZGY6UERGVmVyc2lvbj4xLjc8L3BkZjpQREZWZXJzaW9uPjwvcmRmOkRlc2NyaXB0aW9uPjwvcmRmOlJERj48L3g6eG1wbWV0YT48P3hwYWNrZXQgZW5kPSJyIj8+CmVuZHN0cmVhbQplbmRvYmoKMTMgMCBvYmoKPDwvVHlwZS9DYXRhbG9nL1BhZ2VzIDEgMCBSL01ldGFkYXRhIDEyIDAgUj4+CmVuZG9iagp4cmVmCjAgMTQKMDAwMDAwMDAwMCA2NTUzNSBmDQowMDAwMDAwMDE2IDAwMDAwIG4NCjAwMDAwMDAwNjcgMDAwMDAgbg0KMDAwMDAwMDEzOCAwMDAwMCBuDQowMDAwMDAwMjcxIDAwMDAwIG4NCjAwMDAwMDA0ODIgMDAwMDAgbg0KMDAwMDAwMDcxNSAwMDAwMCBuDQowMDAwMDAwODU1IDAwMDAwIG4NCjAwMDAwMDA5MzIgMDAwMDAgbg0KMDAwMDAwMTQyNyAwMDAwMCBuDQowMDAwMDA4MjgxIDAwMDAwIG4NCjAwMDAwMDk0OTEgMDAwMDAgbg0KMDAwMDAwOTYzMiAwMDAwMCBuDQowMDAwMDEwNzY3IDAwMDAwIG4NCnRyYWlsZXIKPDwvU2l6ZSAxNC9Sb290IDEzIDAgUi9JbmZvIDExIDAgUi9JRFsoUHZuaGEzRHU4U0wrak4vV25nUHFNQT09KShQdm5oYTNEdThTTCtqTi9XbmdQcU1BPT0pXT4+CnN0YXJ0eHJlZgoxMDgyOQolJUVPRg=="
+  },
+  "document": {
+    "artboards": [
+      {
+        "id": 1,
+        "name": "Artboard 1",
+        "rect": {
+          "x0": 0.0,
+          "x1": 612.0,
+          "y0": 0.0,
+          "y1": 792.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false
+      }
+    ],
+    "color_mode": "Cmyk",
+    "graphic_styles": [
+      {
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "color": {
+                  "b": 1.0,
+                  "g": 1.0,
+                  "model": "rgb",
+                  "r": 1.0
+                },
+                "type": "solid"
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "color": {
+                  "b": 0.0,
+                  "g": 0.0,
+                  "model": "rgb",
+                  "r": 0.0
+                },
+                "type": "solid"
+              },
+              "width": 1.0
+            }
+          ]
+        },
+        "id": 1,
+        "name": "Default Graphic Style",
+        "unit_box": true
+      },
+      {
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "type": "none"
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "color": {
+                  "b": 0.0,
+                  "g": 0.0,
+                  "model": "rgb",
+                  "r": 0.0
+                },
+                "type": "solid"
+              },
+              "width": 1.0
+            }
+          ]
+        },
+        "id": 2,
+        "name": "Black Outline",
+        "unit_box": true
+      },
+      {
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "color": {
+                  "b": 0.3921568691730499,
+                  "g": 0.0784313753247261,
+                  "model": "rgb",
+                  "r": 0.10588235408067703
+                },
+                "type": "solid"
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "color": {
+                  "b": 0.0,
+                  "g": 0.0,
+                  "model": "rgb",
+                  "r": 0.0
+                },
+                "type": "solid"
+              },
+              "width": 4.0
+            }
+          ]
+        },
+        "id": 3,
+        "name": "Heavy Ink",
+        "unit_box": true
+      },
+      {
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "color": {
+                  "b": 0.23137255012989044,
+                  "g": 0.6901960968971252,
+                  "model": "rgb",
+                  "r": 0.9843137264251709
+                },
+                "type": "solid"
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "color": {
+                  "b": 0.1411764770746231,
+                  "g": 0.3529411852359772,
+                  "model": "rgb",
+                  "r": 0.9450980424880981
+                },
+                "type": "solid"
+              },
+              "width": 2.0
+            }
+          ]
+        },
+        "id": 4,
+        "name": "Sunshine",
+        "unit_box": true
+      }
+    ],
+    "grid": {
+      "spacing": 72.0,
+      "subdivisions": 8
+    },
+    "guides": [
+      {
+        "layer": 1,
+        "pos": 267.87132770766914,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 133.82535158272916,
+        "vertical": false
+      },
+      {
+        "layer": 1,
+        "pos": 157.15504060860806,
+        "vertical": false
+      },
+      {
+        "layer": 1,
+        "pos": 259.4778804181221,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 103.41519533272916,
+        "vertical": false
+      },
+      {
+        "layer": 1,
+        "pos": 273.7130523791531,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 144.54019533272916,
+        "vertical": false
+      },
+      {
+        "layer": 1,
+        "pos": 395.4949953716982,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 348.44252512842576,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 150.53238283272916,
+        "vertical": false
+      },
+      {
+        "layer": 1,
+        "pos": 187.43863283272916,
+        "vertical": false
+      },
+      {
+        "layer": 1,
+        "pos": 331.7039712883821,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 140.32144533272916,
+        "vertical": false
+      },
+      {
+        "layer": 1,
+        "pos": 196.04868448762954,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 344.94983476022765,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 147.84998664875712,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 243.72069129963603,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 284.60408060832503,
+        "vertical": true
+      },
+      {
+        "layer": 1,
+        "pos": 149.57153000981887,
+        "vertical": true
+      }
+    ],
+    "images": {},
+    "last_view": {
+      "center": {
+        "x": 243.93277087260674,
+        "y": 154.84974389903417
+      },
+      "name": "",
+      "rotation": 0.0,
+      "zoom": 3.742494624650642
+    },
+    "layers": [
+      {
+        "id": 1,
+        "kind": {
+          "children": [
+            {
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "color": {
+                        "k": 0.8999999761581421,
+                        "model": "gray"
+                      },
+                      "type": "solid"
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "id": 92,
+              "kind": {
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "in": {
+                            "x": 154.86871768155322,
+                            "y": 150.53238283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 141.172723333814,
+                            "y": 125.27691942240752
+                          },
+                          "p": {
+                            "x": 154.86871768155322,
+                            "y": 150.53238283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 154.54781601369595,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 189.28358039875712,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 189.28358039875712,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 241.92862874859588,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 241.92862874859588,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 241.92862874859588,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 241.92862874859588,
+                            "y": 133.36775350746126
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 241.92862874859588,
+                            "y": 133.36775350746126
+                          },
+                          "p": {
+                            "x": 241.92862874859588,
+                            "y": 133.36775350746126
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 239.72459754963603,
+                            "y": 133.82535158272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 239.72459754963603,
+                            "y": 133.82535158272916
+                          },
+                          "p": {
+                            "x": 239.72459754963603,
+                            "y": 133.82535158272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 196.0488531680263,
+                            "y": 133.82535158272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 196.0488531680263,
+                            "y": 133.82535158272916
+                          },
+                          "p": {
+                            "x": 196.0488531680263,
+                            "y": 133.82535158272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 196.0488531680263,
+                            "y": 133.82600000000002
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 189.44185636328365,
+                            "y": 133.82600000000002
+                          },
+                          "p": {
+                            "x": 196.0488531680263,
+                            "y": 133.82600000000002
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 184.08488701797006,
+                            "y": 136.73583233474503
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 184.07683855308997,
+                            "y": 140.3269685653152
+                          },
+                          "p": {
+                            "x": 184.07683855308997,
+                            "y": 140.3269685653152
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 208.02086778296257,
+                            "y": 140.3269685653152
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 208.02086365633266,
+                            "y": 140.32512730858218
+                          },
+                          "p": {
+                            "x": 208.02086778296257,
+                            "y": 140.3269685653152
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 208.0208581235545,
+                            "y": 140.32328623095333
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 208.0208511851806,
+                            "y": 140.32144533272916
+                          },
+                          "p": {
+                            "x": 208.0208511851806,
+                            "y": 140.32144533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 235.70196026683993,
+                            "y": 140.32144533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 237.55500942816195,
+                            "y": 142.47861659114605
+                          },
+                          "p": {
+                            "x": 235.70196026683993,
+                            "y": 140.32144533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 240.95506629963603,
+                            "y": 154.52847658272916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 240.95506629963603,
+                            "y": 158.74722658272916
+                          },
+                          "p": {
+                            "x": 240.95506629963603,
+                            "y": 157.49722658272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 240.87694129963603,
+                            "y": 159.95816408272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 240.25194129963603,
+                            "y": 165.19253908272916
+                          },
+                          "p": {
+                            "x": 240.72069129963603,
+                            "y": 161.13003908272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 239.21678504963603,
+                            "y": 168.70816408272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 234.09959754963603,
+                            "y": 178.23941408272916
+                          },
+                          "p": {
+                            "x": 237.61522254963603,
+                            "y": 171.67691408272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 229.64647254963603,
+                            "y": 182.50699220772916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 218.86522254963603,
+                            "y": 186.45230470772916
+                          },
+                          "p": {
+                            "x": 224.25584754963603,
+                            "y": 184.47964845772916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 211.20897254963603,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 201.28709754963603,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 201.28709754963603,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 149.64204919979727,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 149.64204919979727,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 149.64204919979727,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 149.64204919979727,
+                            "y": 157.15504060860806
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 149.64204919979727,
+                            "y": 157.15504060860806
+                          },
+                          "p": {
+                            "x": 149.64204919979727,
+                            "y": 157.15504060860806
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 195.84300829552845,
+                            "y": 157.15504060860806
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 195.91148481714725,
+                            "y": 157.15567935106654
+                          },
+                          "p": {
+                            "x": 195.84300829552845,
+                            "y": 157.15504060860806
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 195.98010131417,
+                            "y": 157.156
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 202.660819279952,
+                            "y": 157.156
+                          },
+                          "p": {
+                            "x": 196.0488531680263,
+                            "y": 157.156
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 208.02087686404806,
+                            "y": 154.1903341828792
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 208.02087686404806,
+                            "y": 150.53028638132295
+                          },
+                          "p": {
+                            "x": 208.02087686404806,
+                            "y": 150.532
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 208.02087568798373,
+                            "y": 150.5285729146261
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 208.02087333627728,
+                            "y": 150.5268596001431
+                          },
+                          "p": {
+                            "x": 208.02087333627728,
+                            "y": 150.5268596001431
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 196.04885316815646,
+                            "y": 150.5268596001431
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 196.04885316815646,
+                            "y": 150.5268596001431
+                          },
+                          "p": {
+                            "x": 196.04885316815646,
+                            "y": 150.5268596001431
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 196.0488531681565,
+                            "y": 150.52383588114213
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 196.0488531681565,
+                            "y": 150.52383588114213
+                          },
+                          "p": {
+                            "x": 196.0488531681565,
+                            "y": 150.52383588114213
+                          }
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "type": "path"
+              }
+            },
+            {
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "color": {
+                        "k": 0.8999999761581421,
+                        "model": "gray"
+                      },
+                      "type": "solid"
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "color": {
+                        "c": 0.0,
+                        "k": 0.0,
+                        "m": 0.0,
+                        "model": "cmyk",
+                        "y": 0.0
+                      },
+                      "type": "solid"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "id": 66,
+              "kind": {
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "in": {
+                            "x": 154.86871768155322,
+                            "y": 150.53238283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 153.0156685202312,
+                            "y": 148.37521157431226
+                          },
+                          "p": {
+                            "x": 154.86871768155322,
+                            "y": 150.53238283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 151.67478942596583,
+                            "y": 146.01642011491597
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 150.02576789875712,
+                            "y": 139.43082033272916
+                          },
+                          "p": {
+                            "x": 150.84608039875712,
+                            "y": 142.67300783272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 149.61561164875712,
+                            "y": 136.32535158272916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 149.61561164875712,
+                            "y": 132.10660158272916
+                          },
+                          "p": {
+                            "x": 149.61561164875712,
+                            "y": 133.35660158272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 149.69373664875712,
+                            "y": 130.89566408272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 150.31873664875712,
+                            "y": 125.66128908272916
+                          },
+                          "p": {
+                            "x": 149.84998664875712,
+                            "y": 129.72378908272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 151.35389289875712,
+                            "y": 122.14566408272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 156.47108039875712,
+                            "y": 112.61441408272916
+                          },
+                          "p": {
+                            "x": 152.95545539875712,
+                            "y": 119.17691408272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 160.92420539875712,
+                            "y": 108.34683595772916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 171.70545539875712,
+                            "y": 104.40152345772916
+                          },
+                          "p": {
+                            "x": 166.31483039875712,
+                            "y": 106.37417970772916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 179.36170539875712,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 189.28358039875712,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 189.28358039875712,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 243.72069129963603,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 243.72069129963603,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 243.72069129963603,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 243.72069129963603,
+                            "y": 132.99722658272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 243.72069129963603,
+                            "y": 132.99722658272916
+                          },
+                          "p": {
+                            "x": 243.72069129963603,
+                            "y": 132.99722658272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 243.71327983500186,
+                            "y": 132.99722658272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 243.71327983500186,
+                            "y": 132.99722658272916
+                          },
+                          "p": {
+                            "x": 243.71327983500186,
+                            "y": 132.99722658272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 239.72459754963603,
+                            "y": 133.82535208272915
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 239.72459754963603,
+                            "y": 133.82535208272915
+                          },
+                          "p": {
+                            "x": 239.72459754963603,
+                            "y": 133.82535208272915
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 196.04868448764734,
+                            "y": 133.82535158272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 196.04868448764734,
+                            "y": 133.82535158272916
+                          },
+                          "p": {
+                            "x": 196.04868448764734,
+                            "y": 133.82535158272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 196.04868548764733,
+                            "y": 133.82535208272915
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 196.05000139836312,
+                            "y": 133.8253517494034
+                          },
+                          "p": {
+                            "x": 196.04868548764733,
+                            "y": 133.82535208272915
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 196.05000112494653,
+                            "y": 133.82535158272916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 190.80197189777465,
+                            "y": 133.82535158272916
+                          },
+                          "p": {
+                            "x": 196.04868448762954,
+                            "y": 133.82535158272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 186.26246253243602,
+                            "y": 136.4720886492681
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 184.08224298134814,
+                            "y": 140.32144533272916
+                          },
+                          "p": {
+                            "x": 184.08224298134814,
+                            "y": 140.32144533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 235.70196026683993,
+                            "y": 140.32144533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 237.55500942816195,
+                            "y": 142.47861659114605
+                          },
+                          "p": {
+                            "x": 235.70196026683993,
+                            "y": 140.32144533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 240.95506629963603,
+                            "y": 154.52847658272916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 240.95506629963603,
+                            "y": 158.74722658272916
+                          },
+                          "p": {
+                            "x": 240.95506629963603,
+                            "y": 157.49722658272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 240.87694129963603,
+                            "y": 159.95816408272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 240.25194129963603,
+                            "y": 165.19253908272916
+                          },
+                          "p": {
+                            "x": 240.72069129963603,
+                            "y": 161.13003908272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 239.21678504963603,
+                            "y": 168.70816408272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 234.09959754963603,
+                            "y": 178.23941408272916
+                          },
+                          "p": {
+                            "x": 237.61522254963603,
+                            "y": 171.67691408272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 229.64647254963603,
+                            "y": 182.50699220772916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 218.86522254963603,
+                            "y": 186.45230470772916
+                          },
+                          "p": {
+                            "x": 224.25584754963603,
+                            "y": 184.47964845772916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 211.20897254963603,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 201.28709754963603,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 201.28709754963603,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 147.84998664875712,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 147.84998664875712,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 147.84998664875712,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 147.84998664875712,
+                            "y": 157.15504060860806
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 147.84998664875712,
+                            "y": 157.15504060860806
+                          },
+                          "p": {
+                            "x": 147.84998664875712,
+                            "y": 157.15504060860806
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 196.04868448762954,
+                            "y": 157.15504060860806
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 201.35768862572812,
+                            "y": 157.15504060860806
+                          },
+                          "p": {
+                            "x": 196.04868448762954,
+                            "y": 157.15504060860806
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 205.94259732684037,
+                            "y": 154.44508374423677
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 208.09177947196648,
+                            "y": 150.52133636755704
+                          },
+                          "p": {
+                            "x": 208.09177947196648,
+                            "y": 150.52133636755704
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 196.04868448762954,
+                            "y": 150.52133636755704
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 196.04868448762954,
+                            "y": 150.52133636755704
+                          },
+                          "p": {
+                            "x": 196.04868448762954,
+                            "y": 150.52133636755704
+                          }
+                        }
+                      ],
+                      "closed": false
+                    }
+                  ]
+                },
+                "type": "path"
+              },
+              "visible": false
+            },
+            {
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "color": {
+                        "b": 0.0,
+                        "g": 0.0,
+                        "model": "rgb",
+                        "r": 0.0
+                      },
+                      "type": "solid"
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "color": {
+                        "c": 0.0,
+                        "k": 0.0,
+                        "m": 0.0,
+                        "model": "cmyk",
+                        "y": 0.0
+                      },
+                      "type": "solid"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "id": 57,
+              "kind": {
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "in": {
+                            "x": 357.015125993911,
+                            "y": 140.32144533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 354.8349064428231,
+                            "y": 136.4720886492681
+                          },
+                          "p": {
+                            "x": 357.015125993911,
+                            "y": 140.32144533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 350.29539707748444,
+                            "y": 133.82535158272916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 337.6786028968195,
+                            "y": 133.82535158272916
+                          },
+                          "p": {
+                            "x": 345.04868448762954,
+                            "y": 133.82535158272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 331.7039712883821,
+                            "y": 139.04788036202473
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 331.7039712883821,
+                            "y": 151.9325118293125
+                          },
+                          "p": {
+                            "x": 331.7039712883821,
+                            "y": 145.4901960956686
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 337.6786028968195,
+                            "y": 157.15504060860806
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 345.07219721057356,
+                            "y": 157.15504060860806
+                          },
+                          "p": {
+                            "x": 345.04868448762954,
+                            "y": 157.15504060860806
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 345.11918191410217,
+                            "y": 157.15504060860806
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 345.11918191410217,
+                            "y": 157.15504060860806
+                          },
+                          "p": {
+                            "x": 345.11918191410217,
+                            "y": 157.15504060860806
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 358.393397686877,
+                            "y": 157.15504060860806
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 358.393397686877,
+                            "y": 157.15504060860806
+                          },
+                          "p": {
+                            "x": 358.393397686877,
+                            "y": 157.15504060860806
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 358.393397686877,
+                            "y": 150.53238283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 358.393397686877,
+                            "y": 150.53238283272916
+                          },
+                          "p": {
+                            "x": 358.393397686877,
+                            "y": 150.53238283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 348.44252512842576,
+                            "y": 150.53238283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 348.44252512842576,
+                            "y": 150.53238283272916
+                          },
+                          "p": {
+                            "x": 348.44252512842576,
+                            "y": 150.53238283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 348.44252512842576,
+                            "y": 144.54019533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 348.44252512842576,
+                            "y": 144.54019533272916
+                          },
+                          "p": {
+                            "x": 348.44252512842576,
+                            "y": 144.54019533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 395.4949953716982,
+                            "y": 144.54019533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 395.4949953716982,
+                            "y": 144.54019533272916
+                          },
+                          "p": {
+                            "x": 395.4949953716982,
+                            "y": 144.54019533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 395.4949953716982,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 395.4949953716982,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 395.4949953716982,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 345.2793338515671,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 329.72697674034544,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 345.2793338515671,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 317.3597775120717,
+                            "y": 183.42496095772916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 298.99569482142,
+                            "y": 167.37027345772916
+                          },
+                          "p": {
+                            "x": 308.17773616674583,
+                            "y": 175.39761720772916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 294.4046741487571,
+                            "y": 157.06753908272916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 294.4046741487571,
+                            "y": 132.65347658272916
+                          },
+                          "p": {
+                            "x": 294.4046741487571,
+                            "y": 144.48941408272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 299.4240436401613,
+                            "y": 122.57535158272916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 319.50152160577807,
+                            "y": 105.93472658272916
+                          },
+                          "p": {
+                            "x": 309.46278262296966,
+                            "y": 114.25503908272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 331.35250559095334,
+                            "y": 101.77457033272916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 359.16222890000233,
+                            "y": 101.77457033272916
+                          },
+                          "p": {
+                            "x": 345.0157345784956,
+                            "y": 101.77457033272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 371.11206261257945,
+                            "y": 105.72964845772916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 389.5496759611297,
+                            "y": 120.6831821348434
+                          },
+                          "p": {
+                            "x": 380.86523571622695,
+                            "y": 113.63980470772916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 394.36770772718154,
+                            "y": 129.57706234317678
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 395.3193310143825,
+                            "y": 140.32144533272916
+                          },
+                          "p": {
+                            "x": 395.3193310143825,
+                            "y": 140.32144533272916
+                          }
+                        }
+                      ],
+                      "closed": false
+                    }
+                  ]
+                },
+                "type": "path"
+              }
+            },
+            {
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "color": {
+                        "b": 0.0,
+                        "g": 0.0,
+                        "model": "rgb",
+                        "r": 0.0
+                      },
+                      "type": "solid"
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "id": 19,
+              "kind": {
+                "live": {
+                  "h": 60.32838948567708,
+                  "radii": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "rectangle",
+                  "w": 44.45263787417135,
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    252.53685776055,
+                    127.11024334705208
+                  ]
+                },
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "in": {
+                            "x": 252.53685776055,
+                            "y": 127.11024334705208
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 252.53685776055,
+                            "y": 127.11024334705208
+                          },
+                          "p": {
+                            "x": 252.53685776055,
+                            "y": 127.11024334705208
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 296.9894956347213,
+                            "y": 127.11024334705208
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 296.9894956347213,
+                            "y": 127.11024334705208
+                          },
+                          "p": {
+                            "x": 296.9894956347213,
+                            "y": 127.11024334705208
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 296.9894956347213,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 296.9894956347213,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 296.9894956347213,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 252.53685776055,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 252.53685776055,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 252.53685776055,
+                            "y": 187.43863283272916
+                          }
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "type": "path"
+              },
+              "locked": true
+            },
+            {
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "color": {
+                        "c": 0.0,
+                        "k": 0.0,
+                        "m": 0.8899999856948853,
+                        "model": "cmyk",
+                        "y": 0.8500000238418579
+                      },
+                      "type": "solid"
+                    }
+                  }
+                ]
+              },
+              "id": 4,
+              "kind": {
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "in": {
+                            "x": 248.58436164875712,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 248.58436164875712,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 248.58436164875712,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 286.2601428987571,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 286.2601428987571,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 286.2601428987571,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 319.7757678987571,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 319.7757678987571,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 319.7757678987571,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 286.2601428987571,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 286.2601428987571,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 286.2601428987571,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 267.4515491487571,
+                            "y": 135.15868673461463
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 267.4515491487571,
+                            "y": 135.15868673461463
+                          },
+                          "p": {
+                            "x": 267.4515491487571,
+                            "y": 135.15868673461463
+                          }
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "type": "path"
+              },
+              "visible": false
+            },
+            {
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "color": {
+                        "c": 0.0,
+                        "k": 0.0,
+                        "m": 0.0,
+                        "model": "cmyk",
+                        "y": 0.0
+                      },
+                      "type": "solid"
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "id": 30,
+              "kind": {
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "in": {
+                            "x": 267.87132770766914,
+                            "y": 133.82535158272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 267.87132770766914,
+                            "y": 133.82535158272916
+                          },
+                          "p": {
+                            "x": 267.87132770766914,
+                            "y": 133.82535158272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 259.477880418122,
+                            "y": 157.15504060860806
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 259.477880418122,
+                            "y": 157.15504060860806
+                          },
+                          "p": {
+                            "x": 259.477880418122,
+                            "y": 157.15504060860806
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 273.7105133042867,
+                            "y": 157.1555034064098
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 273.7105133042867,
+                            "y": 157.1555034064098
+                          },
+                          "p": {
+                            "x": 273.7105133042867,
+                            "y": 157.1555034064098
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 284.60408060832503,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 284.60408060832503,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 284.60408060832503,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 248.5842349543032,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 248.5842349543032,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 248.5842349543032,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 215.7132678987571,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 215.7132678987571,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 215.7132678987571,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 215.0686099543032,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 215.0686099543032,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 215.0686099543032,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 248.5842349543032,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 248.5842349543032,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 248.5842349543032,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 248.5843616487571,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 248.5843616487571,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 248.5843616487571,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 293.26001620430327,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 293.26001620430327,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 293.26001620430327,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 293.26014289875707,
+                            "y": 103.41519533272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 293.26014289875707,
+                            "y": 103.41519533272916
+                          },
+                          "p": {
+                            "x": 293.26014289875707,
+                            "y": 103.41519533272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 326.77576789875707,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 326.77576789875707,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 326.77576789875707,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 293.00389251728734,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 293.00389251728734,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 293.00389251728734,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 273.7167997639215,
+                            "y": 133.82535158272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 273.7167997639215,
+                            "y": 133.82535158272916
+                          },
+                          "p": {
+                            "x": 273.7167997639215,
+                            "y": 133.82535158272916
+                          }
+                        }
+                      ],
+                      "closed": false
+                    }
+                  ]
+                },
+                "type": "path"
+              }
+            },
+            {
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "color": {
+                        "c": 0.0,
+                        "k": 0.0,
+                        "m": 0.8899999856948853,
+                        "model": "cmyk",
+                        "y": 0.8500000238418579
+                      },
+                      "type": "solid"
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "color": {
+                        "c": 0.0,
+                        "k": 0.0,
+                        "m": 0.0,
+                        "model": "cmyk",
+                        "y": 0.0
+                      },
+                      "type": "solid"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "id": 48,
+              "kind": {
+                "live": {
+                  "h": 23.329689025878906,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "shape": "ellipse",
+                  "w": 26.853082956620142,
+                  "xf": [
+                    0.9939054834638682,
+                    0.0,
+                    0.0,
+                    1.0,
+                    331.7039712883821,
+                    133.82535158272916
+                  ]
+                },
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "in": {
+                            "x": 331.7039712883821,
+                            "y": 151.9325118293125
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 331.7039712883821,
+                            "y": 139.04788036202473
+                          },
+                          "p": {
+                            "x": 331.7039712883821,
+                            "y": 145.4901960956686
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 337.6786028968195,
+                            "y": 133.82535158272916
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 352.4187660784396,
+                            "y": 133.82535158272916
+                          },
+                          "p": {
+                            "x": 345.04868448762954,
+                            "y": 133.82535158272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 358.393397686877,
+                            "y": 139.04788036202473
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 358.393397686877,
+                            "y": 151.9325118293125
+                          },
+                          "p": {
+                            "x": 358.393397686877,
+                            "y": 145.4901960956686
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 352.4187660784396,
+                            "y": 157.15504060860806
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 337.6786028968195,
+                            "y": 157.15504060860806
+                          },
+                          "p": {
+                            "x": 345.04868448762954,
+                            "y": 157.15504060860806
+                          }
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "type": "path"
+              },
+              "visible": false
+            },
+            {
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "color": {
+                        "c": 0.0,
+                        "k": 0.0,
+                        "m": 0.8899999856948853,
+                        "model": "cmyk",
+                        "y": 0.8500000238418579
+                      },
+                      "type": "solid"
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "id": 70,
+              "kind": {
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "in": {
+                            "x": 272.62363071653584,
+                            "y": 154.1340683560319
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 272.62363071653584,
+                            "y": 154.1340683560319
+                          },
+                          "p": {
+                            "x": 272.62363071653584,
+                            "y": 154.1340683560319
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 280.0478853039632,
+                            "y": 151.4633860797093
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 280.0478853039632,
+                            "y": 151.4633860797093
+                          },
+                          "p": {
+                            "x": 280.0478853039632,
+                            "y": 151.4633860797093
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 292.9890436058791,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 292.9890436058791,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 292.9890436058791,
+                            "y": 187.43863283272916
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 284.60408060832503,
+                            "y": 187.43863283272916
+                          },
+                          "kind": "Corner",
+                          "out": {
+                            "x": 284.60408060832503,
+                            "y": 187.43863283272916
+                          },
+                          "p": {
+                            "x": 284.60408060832503,
+                            "y": 187.43863283272916
+                          }
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "type": "path"
+              },
+              "opacity": 0.6000000238418579,
+              "visible": false
+            },
+            {
+              "id": 72,
+              "kind": {
+                "kind": {
+                  "kind": "point"
+                },
+                "para": {
+                  "burasagari": "standard",
+                  "first_line_indent": 0.0,
+                  "hyphenate": false,
+                  "justify": "Left",
+                  "justify_auto": true,
+                  "left_indent": 0.0,
+                  "mojikumi": "lineEndHalf",
+                  "right_indent": 0.0,
+                  "space_after": 0.0,
+                  "space_before": 0.0
+                },
+                "runs": [
+                  {
+                    "style": {
+                      "all_caps": true,
+                      "baseline_shift": 0.0,
+                      "fill": {
+                        "color": {
+                          "k": 0.8999999761581421,
+                          "model": "gray"
+                        },
+                        "type": "solid"
+                      },
+                      "font_family": "MonoLisa Nerd Font Mono",
+                      "font_style": "Bold",
+                      "h_scale": 100.0,
+                      "rotation": 0.0,
+                      "size": 17.0,
+                      "strikethrough": false,
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "tracking": 20.0,
+                      "underline": false,
+                      "v_scale": 100.0
+                    },
+                    "text": "Systems Advisory Group"
+                  }
+                ],
+                "type": "text",
+                "xf": [
+                  1.0073124644423153,
+                  0.0,
+                  0.0,
+                  1.0,
+                  146.84998664875712,
+                  205.17385575886829
+                ]
+              },
+              "visible": false
+            },
+            {
+              "id": 73,
+              "kind": {
+                "kind": {
+                  "kind": "point"
+                },
+                "para": {
+                  "burasagari": "standard",
+                  "first_line_indent": 0.0,
+                  "hyphenate": false,
+                  "justify": "Left",
+                  "justify_auto": true,
+                  "left_indent": 0.0,
+                  "mojikumi": "lineEndHalf",
+                  "right_indent": 0.0,
+                  "space_after": 0.0,
+                  "space_before": 0.0
+                },
+                "runs": [
+                  {
+                    "style": {
+                      "all_caps": true,
+                      "baseline_shift": 0.0,
+                      "fill": {
+                        "color": {
+                          "k": 0.8999999761581421,
+                          "model": "gray"
+                        },
+                        "type": "solid"
+                      },
+                      "font_family": "Consolas",
+                      "font_style": "Bold",
+                      "h_scale": 106.96434037434948,
+                      "kerning": -50.0,
+                      "leading": 17.4,
+                      "rotation": 0.0,
+                      "size": 17.0,
+                      "strikethrough": false,
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "tracking": 20.0,
+                      "underline": false,
+                      "v_scale": 100.0
+                    },
+                    "text": "Syst"
+                  },
+                  {
+                    "style": {
+                      "all_caps": true,
+                      "baseline_shift": 0.0,
+                      "fill": {
+                        "color": {
+                          "k": 0.8999999761581421,
+                          "model": "gray"
+                        },
+                        "type": "solid"
+                      },
+                      "font_family": "Consolas",
+                      "font_style": "Bold",
+                      "h_scale": 108.9346655756739,
+                      "kerning": -40.0,
+                      "leading": 17.4,
+                      "rotation": 0.0,
+                      "size": 17.0,
+                      "strikethrough": false,
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "tracking": 40.0,
+                      "underline": false,
+                      "v_scale": 100.0
+                    },
+                    "text": "e"
+                  },
+                  {
+                    "style": {
+                      "all_caps": true,
+                      "baseline_shift": 0.0,
+                      "fill": {
+                        "color": {
+                          "k": 0.8999999761581421,
+                          "model": "gray"
+                        },
+                        "type": "solid"
+                      },
+                      "font_family": "Consolas",
+                      "font_style": "Bold",
+                      "h_scale": 108.9346655756739,
+                      "leading": 17.4,
+                      "rotation": 0.0,
+                      "size": 17.0,
+                      "strikethrough": false,
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "tracking": 50.0,
+                      "underline": false,
+                      "v_scale": 100.0
+                    },
+                    "text": "ms"
+                  },
+                  {
+                    "style": {
+                      "all_caps": true,
+                      "baseline_shift": 0.0,
+                      "fill": {
+                        "color": {
+                          "k": 0.8999999761581421,
+                          "model": "gray"
+                        },
+                        "type": "solid"
+                      },
+                      "font_family": "Consolas",
+                      "font_style": "Bold",
+                      "h_scale": 114.89110929278985,
+                      "leading": 17.4,
+                      "rotation": 0.0,
+                      "size": 17.0,
+                      "strikethrough": false,
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "tracking": 200.0,
+                      "underline": false,
+                      "v_scale": 100.0
+                    },
+                    "text": " "
+                  },
+                  {
+                    "style": {
+                      "all_caps": true,
+                      "baseline_shift": 0.0,
+                      "fill": {
+                        "color": {
+                          "k": 0.8999999761581421,
+                          "model": "gray"
+                        },
+                        "type": "solid"
+                      },
+                      "font_family": "Consolas",
+                      "font_style": "Bold",
+                      "h_scale": 108.9346655756739,
+                      "leading": 17.4,
+                      "rotation": 0.0,
+                      "size": 17.0,
+                      "strikethrough": false,
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "tracking": 50.0,
+                      "underline": false,
+                      "v_scale": 100.0
+                    },
+                    "text": "A"
+                  },
+                  {
+                    "style": {
+                      "all_caps": true,
+                      "baseline_shift": 0.0,
+                      "fill": {
+                        "color": {
+                          "k": 0.8999999761581421,
+                          "model": "gray"
+                        },
+                        "type": "solid"
+                      },
+                      "font_family": "Consolas",
+                      "font_style": "Bold",
+                      "h_scale": 108.9346655756739,
+                      "leading": 17.4,
+                      "rotation": 0.0,
+                      "size": 17.0,
+                      "strikethrough": false,
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "tracking": 30.0,
+                      "underline": false,
+                      "v_scale": 100.0
+                    },
+                    "text": "dvisory"
+                  },
+                  {
+                    "style": {
+                      "all_caps": true,
+                      "baseline_shift": 0.0,
+                      "fill": {
+                        "color": {
+                          "k": 0.8999999761581421,
+                          "model": "gray"
+                        },
+                        "type": "solid"
+                      },
+                      "font_family": "Consolas",
+                      "font_style": "Bold",
+                      "h_scale": 108.9346655756739,
+                      "leading": 17.4,
+                      "rotation": 0.0,
+                      "size": 17.0,
+                      "strikethrough": false,
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "tracking": 200.0,
+                      "underline": false,
+                      "v_scale": 100.0
+                    },
+                    "text": " "
+                  },
+                  {
+                    "style": {
+                      "all_caps": true,
+                      "baseline_shift": 0.0,
+                      "fill": {
+                        "color": {
+                          "k": 0.8999999761581421,
+                          "model": "gray"
+                        },
+                        "type": "solid"
+                      },
+                      "font_family": "Consolas",
+                      "font_style": "Bold",
+                      "h_scale": 108.9346655756739,
+                      "leading": 17.4,
+                      "rotation": 0.0,
+                      "size": 17.0,
+                      "strikethrough": false,
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "tracking": 50.0,
+                      "underline": false,
+                      "v_scale": 100.0
+                    },
+                    "text": "Group"
+                  }
+                ],
+                "type": "text",
+                "xf": [
+                  1.0291709810220946,
+                  0.0,
+                  0.0,
+                  1.0973040761862611,
+                  149.57549153132558,
+                  206.40236723247577
+                ]
+              }
+            },
+            {
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "color": {
+                        "c": 0.0,
+                        "k": 0.0,
+                        "m": 0.0,
+                        "model": "cmyk",
+                        "y": 0.0
+                      },
+                      "type": "solid"
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "id": 75,
+              "kind": {
+                "live": {
+                  "h": 12.975544184872547,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "shape": "ellipse",
+                  "w": 11.966441506281399,
+                  "xf": [
+                    2.000932974057066,
+                    0.0,
+                    0.0,
+                    1.0016189974298555,
+                    184.07682947200445,
+                    133.82500445503808
+                  ]
+                },
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "in": {
+                            "x": 184.07682947200445,
+                            "y": 143.9121788466322
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 184.07682947200445,
+                            "y": 136.7343816210028
+                          },
+                          "p": {
+                            "x": 184.07682947200445,
+                            "y": 140.32328023381748
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 189.4368870561005,
+                            "y": 133.82500445503808
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 202.66081927995197,
+                            "y": 133.82500445503808
+                          },
+                          "p": {
+                            "x": 196.04885316802628,
+                            "y": 133.82500445503808
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 208.02087686404803,
+                            "y": 136.7343816210028
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 208.02087686404803,
+                            "y": 143.9121788466322
+                          },
+                          "p": {
+                            "x": 208.02087686404803,
+                            "y": 140.32328023381748
+                          }
+                        },
+                        {
+                          "in": {
+                            "x": 202.66081927995197,
+                            "y": 146.82155601259691
+                          },
+                          "kind": "Smooth",
+                          "out": {
+                            "x": 189.4368870561005,
+                            "y": 146.82155601259691
+                          },
+                          "p": {
+                            "x": 196.04885316802628,
+                            "y": 146.82155601259691
+                          }
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "type": "path"
+              },
+              "visible": false
+            }
+          ],
+          "color": {
+            "Preset": 0
+          },
+          "printable": true,
+          "template": false,
+          "type": "layer"
+        },
+        "name": "Layer 1"
+      }
+    ],
+    "metadata": {
+      "author": "",
+      "authorTitle": "",
+      "copyrightNotice": "",
+      "copyrightStatus": "unknown",
+      "copyrightUrl": "",
+      "created": 1792977817,
+      "description": "",
+      "keywords": [],
+      "modified": 1793069528,
+      "rating": 0
+    },
+    "next_id": 93,
+    "raster_effects_ppi": 300.0,
+    "swatch_groups": [
+      {
+        "name": "Grays",
+        "swatches": [
+          {
+            "global": false,
+            "name": "K=90",
+            "paint": {
+              "color": {
+                "k": 0.8999999761581421,
+                "model": "gray"
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "K=80",
+            "paint": {
+              "color": {
+                "k": 0.800000011920929,
+                "model": "gray"
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "K=70",
+            "paint": {
+              "color": {
+                "k": 0.699999988079071,
+                "model": "gray"
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "K=60",
+            "paint": {
+              "color": {
+                "k": 0.6000000238418579,
+                "model": "gray"
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "K=50",
+            "paint": {
+              "color": {
+                "k": 0.5,
+                "model": "gray"
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "K=40",
+            "paint": {
+              "color": {
+                "k": 0.4000000059604645,
+                "model": "gray"
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "K=30",
+            "paint": {
+              "color": {
+                "k": 0.30000001192092896,
+                "model": "gray"
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "K=20",
+            "paint": {
+              "color": {
+                "k": 0.20000000298023224,
+                "model": "gray"
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "K=10",
+            "paint": {
+              "color": {
+                "k": 0.10000000149011612,
+                "model": "gray"
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "R=0 G=0 B=0",
+            "paint": {
+              "color": {
+                "b": 0.20198404788970947,
+                "g": 0.1987244188785553,
+                "model": "rgb",
+                "r": 0.20355457067489624
+              },
+              "type": "solid"
+            },
+            "spot": false
+          }
+        ]
+      },
+      {
+        "name": "Brights",
+        "swatches": [
+          {
+            "global": false,
+            "name": "Bright Red",
+            "paint": {
+              "color": {
+                "c": 0.0,
+                "k": 0.0,
+                "m": 0.8899999856948853,
+                "model": "cmyk",
+                "y": 0.8500000238418579
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "Bright Yellow",
+            "paint": {
+              "color": {
+                "c": 0.0,
+                "k": 0.0,
+                "m": 0.10000000149011612,
+                "model": "cmyk",
+                "y": 1.0
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "Bright Green",
+            "paint": {
+              "color": {
+                "c": 1.0,
+                "k": 0.10000000149011612,
+                "m": 0.0,
+                "model": "cmyk",
+                "y": 0.49000000953674316
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "Bright Blue",
+            "paint": {
+              "color": {
+                "c": 0.8399999737739563,
+                "k": 0.0,
+                "m": 0.5299999713897705,
+                "model": "cmyk",
+                "y": 0.0
+              },
+              "type": "solid"
+            },
+            "spot": false
+          },
+          {
+            "global": false,
+            "name": "Bright Violet",
+            "paint": {
+              "color": {
+                "c": 0.14000000059604645,
+                "k": 0.019999999552965164,
+                "m": 1.0,
+                "model": "cmyk",
+                "y": 0.0
+              },
+              "type": "solid"
+            },
+            "spot": false
+          }
+        ]
+      }
+    ],
+    "swatches": [
+      {
+        "global": false,
+        "name": "[None]",
+        "paint": {
+          "type": "none"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "White",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.0,
+            "m": 0.0,
+            "model": "cmyk",
+            "y": 0.0
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Black",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 1.0,
+            "m": 0.0,
+            "model": "cmyk",
+            "y": 0.0
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Red",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.07000000029802322,
+            "m": 0.8799999952316284,
+            "model": "cmyk",
+            "y": 0.8500000238418579
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Orange Red",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.05000000074505806,
+            "m": 0.6299999952316284,
+            "model": "cmyk",
+            "y": 0.8500000238418579
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Orange",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.029999999329447746,
+            "m": 0.4000000059604645,
+            "model": "cmyk",
+            "y": 0.8799999952316284
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Amber",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.019999999552965164,
+            "m": 0.30000001192092896,
+            "model": "cmyk",
+            "y": 0.7599999904632568
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Yellow",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.009999999776482582,
+            "m": 0.05999999865889549,
+            "model": "cmyk",
+            "y": 0.8700000047683716
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Yellow Green",
+        "paint": {
+          "color": {
+            "c": 0.029999999329447746,
+            "k": 0.11999999731779099,
+            "m": 0.0,
+            "model": "cmyk",
+            "y": 0.8500000238418579
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Lime",
+        "paint": {
+          "color": {
+            "c": 0.28999999165534973,
+            "k": 0.2199999988079071,
+            "m": 0.0,
+            "model": "cmyk",
+            "y": 0.6800000071525574
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Green",
+        "paint": {
+          "color": {
+            "c": 0.6899999976158142,
+            "k": 0.28999999165534973,
+            "m": 0.0,
+            "model": "cmyk",
+            "y": 0.5899999737739563
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Emerald",
+        "paint": {
+          "color": {
+            "c": 1.0,
+            "k": 0.4300000071525574,
+            "m": 0.0,
+            "model": "cmyk",
+            "y": 0.5299999713897705
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Teal",
+        "paint": {
+          "color": {
+            "c": 1.0,
+            "k": 0.5899999737739563,
+            "m": 0.0,
+            "model": "cmyk",
+            "y": 0.4699999988079071
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Aqua",
+        "paint": {
+          "color": {
+            "c": 0.8100000023841858,
+            "k": 0.28999999165534973,
+            "m": 0.0,
+            "model": "cmyk",
+            "y": 0.36000001430511475
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Cyan Green",
+        "paint": {
+          "color": {
+            "c": 1.0,
+            "k": 0.3400000035762787,
+            "m": 0.0,
+            "model": "cmyk",
+            "y": 0.07000000029802322
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Cyan",
+        "paint": {
+          "color": {
+            "c": 0.8199999928474426,
+            "k": 0.10999999940395355,
+            "m": 0.23999999463558197,
+            "model": "cmyk",
+            "y": 0.0
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Azure",
+        "paint": {
+          "color": {
+            "c": 1.0,
+            "k": 0.25999999046325684,
+            "m": 0.4000000059604645,
+            "model": "cmyk",
+            "y": 0.0
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Blue",
+        "paint": {
+          "color": {
+            "c": 0.6800000071525574,
+            "k": 0.4300000071525574,
+            "m": 0.6600000262260437,
+            "model": "cmyk",
+            "y": 0.0
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Indigo",
+        "paint": {
+          "color": {
+            "c": 0.7300000190734863,
+            "k": 0.6100000143051147,
+            "m": 0.800000011920929,
+            "model": "cmyk",
+            "y": 0.0
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Violet",
+        "paint": {
+          "color": {
+            "c": 0.30000001192092896,
+            "k": 0.4300000071525574,
+            "m": 0.6899999976158142,
+            "model": "cmyk",
+            "y": 0.0
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Purple",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.41999998688697815,
+            "m": 0.7300000190734863,
+            "model": "cmyk",
+            "y": 0.029999999329447746
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Magenta",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.3799999952316284,
+            "m": 1.0,
+            "model": "cmyk",
+            "y": 0.4099999964237213
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Rose",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.17000000178813934,
+            "m": 0.9100000262260437,
+            "model": "cmyk",
+            "y": 0.5799999833106995
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Pink",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.07000000029802322,
+            "m": 0.8700000047683716,
+            "model": "cmyk",
+            "y": 0.49000000953674316
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Brown",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.2199999988079071,
+            "m": 0.10999999940395355,
+            "model": "cmyk",
+            "y": 0.23000000417232513
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Tan",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.4000000059604645,
+            "m": 0.11999999731779099,
+            "model": "cmyk",
+            "y": 0.23999999463558197
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Coffee",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.550000011920929,
+            "m": 0.14000000059604645,
+            "model": "cmyk",
+            "y": 0.23999999463558197
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Chocolate",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.6700000166893005,
+            "m": 0.14000000059604645,
+            "model": "cmyk",
+            "y": 0.2199999988079071
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Sand",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.2199999988079071,
+            "m": 0.20999999344348907,
+            "model": "cmyk",
+            "y": 0.44999998807907104
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Copper",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.3499999940395355,
+            "m": 0.25,
+            "model": "cmyk",
+            "y": 0.5099999904632568
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Rust",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.44999998807907104,
+            "m": 0.30000001192092896,
+            "model": "cmyk",
+            "y": 0.5899999737739563
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Walnut",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.5400000214576721,
+            "m": 0.3499999940395355,
+            "model": "cmyk",
+            "y": 0.6899999976158142
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Espresso",
+        "paint": {
+          "color": {
+            "c": 0.0,
+            "k": 0.6200000047683716,
+            "m": 0.41999998688697815,
+            "model": "cmyk",
+            "y": 0.800000011920929
+          },
+          "type": "solid"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "White, Black",
+        "paint": {
+          "angle": 0.0,
+          "gradient": {
+            "kind": "Linear",
+            "stops": [
+              {
+                "color": {
+                  "c": 0.0,
+                  "k": 0.0,
+                  "m": 0.0,
+                  "model": "cmyk",
+                  "y": 0.0
+                },
+                "midpoint": 0.5,
+                "offset": 0.0,
+                "opacity": 1.0
+              },
+              {
+                "color": {
+                  "c": 0.0,
+                  "k": 1.0,
+                  "m": 0.0,
+                  "model": "cmyk",
+                  "y": 0.0
+                },
+                "midpoint": 0.5,
+                "offset": 1.0,
+                "opacity": 1.0
+              }
+            ]
+          },
+          "type": "gradient"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Radial White, Black",
+        "paint": {
+          "angle": 0.0,
+          "gradient": {
+            "kind": "Radial",
+            "stops": [
+              {
+                "color": {
+                  "c": 0.0,
+                  "k": 0.0,
+                  "m": 0.0,
+                  "model": "cmyk",
+                  "y": 0.0
+                },
+                "midpoint": 0.5,
+                "offset": 0.0,
+                "opacity": 1.0
+              },
+              {
+                "color": {
+                  "c": 0.0,
+                  "k": 1.0,
+                  "m": 0.0,
+                  "model": "cmyk",
+                  "y": 0.0
+                },
+                "midpoint": 0.5,
+                "offset": 1.0,
+                "opacity": 1.0
+              }
+            ]
+          },
+          "type": "gradient"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Sunset",
+        "paint": {
+          "angle": 0.0,
+          "gradient": {
+            "kind": "Linear",
+            "stops": [
+              {
+                "color": {
+                  "c": 0.0,
+                  "k": 0.019999999552965164,
+                  "m": 0.30000001192092896,
+                  "model": "cmyk",
+                  "y": 0.7599999904632568
+                },
+                "midpoint": 0.5,
+                "offset": 0.0,
+                "opacity": 1.0
+              },
+              {
+                "color": {
+                  "c": 0.0,
+                  "k": 0.17000000178813934,
+                  "m": 0.9100000262260437,
+                  "model": "cmyk",
+                  "y": 0.5799999833106995
+                },
+                "midpoint": 0.5,
+                "offset": 1.0,
+                "opacity": 1.0
+              }
+            ]
+          },
+          "type": "gradient"
+        },
+        "spot": false
+      },
+      {
+        "global": false,
+        "name": "Ocean",
+        "paint": {
+          "angle": 0.0,
+          "gradient": {
+            "kind": "Linear",
+            "stops": [
+              {
+                "color": {
+                  "c": 0.8199999928474426,
+                  "k": 0.10999999940395355,
+                  "m": 0.23999999463558197,
+                  "model": "cmyk",
+                  "y": 0.0
+                },
+                "midpoint": 0.5,
+                "offset": 0.0,
+                "opacity": 1.0
+              },
+              {
+                "color": {
+                  "c": 0.6800000071525574,
+                  "k": 0.4300000071525574,
+                  "m": 0.6600000262260437,
+                  "model": "cmyk",
+                  "y": 0.0
+                },
+                "midpoint": 0.5,
+                "offset": 1.0,
+                "opacity": 1.0
+              }
+            ]
+          },
+          "type": "gradient"
+        },
+        "spot": false
+      }
+    ],
+    "symbols": [],
+    "title": "Untitled-1",
+    "units": "Points",
+    "version": 1
+  },
+  "images": {}
+}
